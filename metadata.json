@@ -1,0 +1,6 @@
+{
+  "name": "Locomotiva T-12 — Relatório Técnico e Documentação",
+  "description": "Relatório técnico de engenharia e documentação completa de construção da locomotiva elétrica 12V com motor ALOBRAX, ESP32 DOIT 30 pinos, driver BTS7960 43A e controle PlayStation 4.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
