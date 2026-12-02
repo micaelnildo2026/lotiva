@@ -1,7 +1,8 @@
-import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { AlertTriangle, FileDown, RotateCcw } from 'lucide-react';
 import {
   DrivetrainParams,
   DEFAULT_DRIVETRAIN_PARAMS,
+  calculateChainAndTransferMetrics,
   calculateDrivetrainPerformance,
   buildPwmSweepSeries,
 } from '../utils/locomotiveMath';
@@ -16,6 +17,7 @@ interface OverviewSectionProps {
   compInputs: CompetitionInputs;
   onChangeCompInputs: (next: CompetitionInputs) => void;
   onNavigate: (tab: SectionTab) => void;
+  onExportCompletePdf?: () => void;
 }
 
 const MOTOR_BATTERY_SPECS = [
@@ -75,8 +77,10 @@ export function OverviewSection({
   compInputs,
   onChangeCompInputs,
   onNavigate,
+  onExportCompletePdf,
 }: OverviewSectionProps) {
   const perf = calculateDrivetrainPerformance(params);
+  const chainMetrics = calculateChainAndTransferMetrics(params);
   const sweep = buildPwmSweepSeries(params);
 
   const maxSpeedChart = Math.max(10, ...sweep.map((p) => p.speedKmh));
@@ -177,6 +181,17 @@ export function OverviewSection({
               >
                 Planta MDF + Carenagem 3D
               </button>
+              {onExportCompletePdf && (
+                <button
+                  type="button"
+                  onClick={onExportCompletePdf}
+                  data-testid="overview-export-pdf-btn"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+                >
+                  <FileDown className="w-4 h-4" aria-hidden="true" />
+                  <span>Exportar Tudo em PDF</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -588,32 +603,67 @@ export function OverviewSection({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="sim-pinion" className="block text-xs font-medium text-slate-700 mb-1">
-                  Pinhão Motor (T)
+                  Motor {params.motorGearDiameterMm ?? 50} mm (Dentes)
                 </label>
                 <input
                   id="sim-pinion"
                   type="number"
                   min={8}
-                  max={24}
+                  max={28}
                   value={params.motorPinionTeeth}
                   onChange={(e) =>
-                    onChangeParams({ ...params, motorPinionTeeth: Number(e.target.value) || 12 })
+                    onChangeParams({ ...params, motorPinionTeeth: Number(e.target.value) || 13 })
                   }
                   className="w-full px-3 py-1.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-md"
                 />
               </div>
               <div>
                 <label htmlFor="sim-sprocket" className="block text-xs font-medium text-slate-700 mb-1">
-                  Coroa Eixo (T)
+                  Coroa Eixo {params.axleGearDiameterMm ?? 75} mm (Dentes)
                 </label>
                 <input
                   id="sim-sprocket"
                   type="number"
-                  min={18}
+                  min={12}
                   max={60}
                   value={params.axleSprocketTeeth}
                   onChange={(e) =>
-                    onChangeParams({ ...params, axleSprocketTeeth: Number(e.target.value) || 36 })
+                    onChangeParams({ ...params, axleSprocketTeeth: Number(e.target.value) || 18 })
+                  }
+                  className="w-full px-3 py-1.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-md"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="sim-transfer-rear" className="block text-xs font-medium text-slate-700 mb-1">
+                  4×4 Traseira {params.transferRearDiameterMm ?? 40} mm (T)
+                </label>
+                <input
+                  id="sim-transfer-rear"
+                  type="number"
+                  min={8}
+                  max={30}
+                  value={params.transferRearTeeth ?? 10}
+                  onChange={(e) =>
+                    onChangeParams({ ...params, transferRearTeeth: Number(e.target.value) || 10 })
+                  }
+                  className="w-full px-3 py-1.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-md"
+                />
+              </div>
+              <div>
+                <label htmlFor="sim-transfer-front" className="block text-xs font-medium text-slate-700 mb-1">
+                  4×4 Dianteira {params.transferFrontDiameterMm ?? 40} mm (T)
+                </label>
+                <input
+                  id="sim-transfer-front"
+                  type="number"
+                  min={8}
+                  max={30}
+                  value={params.transferFrontTeeth ?? 11}
+                  onChange={(e) =>
+                    onChangeParams({ ...params, transferFrontTeeth: Number(e.target.value) || 11 })
                   }
                   className="w-full px-3 py-1.5 text-sm font-mono tabular-nums bg-white border border-slate-300 rounded-md"
                 />
@@ -672,9 +722,21 @@ export function OverviewSection({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>Redução mecânica</span>
+                <span>Redução primária (dentes / Ø)</span>
                 <span className="font-mono tabular-nums font-medium text-slate-900">
-                  {perf.gearRatio.toFixed(2)} : 1
+                  {perf.gearRatio.toFixed(2)}:1 ({chainMetrics.gearRatioStage1Diameter.toFixed(2)}:1 Ø)
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Corrente 1 (Motor → Eixo Tras.)</span>
+                <span data-testid="metric-chain1-mm" className="font-mono tabular-nums font-medium text-blue-800">
+                  {chainMetrics.chain1LengthFlatMm.toFixed(1)}–{chainMetrics.chain1LengthCradleMm.toFixed(1)} mm
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>Corrente 2 (4×4 Tras. → Diant.)</span>
+                <span data-testid="metric-chain2-mm" className="font-mono tabular-nums font-medium text-blue-800">
+                  {chainMetrics.chain2LengthMm.toFixed(1)} mm ({params.transferRearTeeth ?? 10}T→{params.transferFrontTeeth ?? 11}T)
                 </span>
               </div>
             </div>

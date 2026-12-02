@@ -2,14 +2,32 @@ import { useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
 import { FirmwareConfig, generateFirmwareCode } from '../utils/locomotiveMath';
 
-export function FirmwareSection() {
-  const [config, setConfig] = useState<FirmwareConfig>({
-    ps4MacAddress: '1A:2B:3C:4D:5E:6F',
-    pwmFrequencyHz: 20000,
-    deadzone: 15,
-    slewStepPerCycle: 8,
-    failsafeTimeoutMs: 300,
-  });
+export const DEFAULT_FIRMWARE_CONFIG: FirmwareConfig = {
+  ps4MacAddress: '1A:2B:3C:4D:5E:6F',
+  pwmFrequencyHz: 20000,
+  deadzone: 15,
+  slewStepPerCycle: 8,
+  failsafeTimeoutMs: 300,
+};
+
+interface FirmwareSectionProps {
+  config?: FirmwareConfig;
+  onChangeConfig?: (next: FirmwareConfig) => void;
+}
+
+export function FirmwareSection({
+  config: controlledConfig,
+  onChangeConfig,
+}: FirmwareSectionProps) {
+  const [localConfig, setLocalConfig] = useState<FirmwareConfig>(DEFAULT_FIRMWARE_CONFIG);
+  const config = controlledConfig ?? localConfig;
+  const setConfig = (next: FirmwareConfig) => {
+    if (onChangeConfig) {
+      onChangeConfig(next);
+    } else {
+      setLocalConfig(next);
+    }
+  };
   const [copied, setCopied] = useState(false);
 
   const code = generateFirmwareCode(config);

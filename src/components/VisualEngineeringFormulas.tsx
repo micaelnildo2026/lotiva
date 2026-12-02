@@ -1,5 +1,9 @@
 import { CompetitionInputs, simulateAllTrials } from '../utils/competitionSim';
-import { DrivetrainParams, calculateDrivetrainPerformance } from '../utils/locomotiveMath';
+import {
+  DrivetrainParams,
+  calculateChainAndTransferMetrics,
+  calculateDrivetrainPerformance,
+} from '../utils/locomotiveMath';
 
 interface VisualEngineeringFormulasProps {
   params: DrivetrainParams;
@@ -118,7 +122,15 @@ export function VisualEngineeringFormulas({
   compInputs,
 }: VisualEngineeringFormulasProps) {
   const perf = calculateDrivetrainPerformance(params);
+  const chain = calculateChainAndTransferMetrics(params);
   const summary = simulateAllTrials(compInputs);
+
+  const d1 = params.motorGearDiameterMm ?? 50;
+  const d2 = params.axleGearDiameterMm ?? 75;
+  const ztRear = params.transferRearTeeth ?? 10;
+  const d3 = params.transferRearDiameterMm ?? 40;
+  const ztFront = params.transferFrontTeeth ?? 11;
+  const d4 = params.transferFrontDiameterMm ?? 40;
 
   const locoMassKg = compInputs.inspection.massGrams / 1000;
   const g = 9.81;
@@ -156,7 +168,7 @@ export function VisualEngineeringFormulas({
           </p>
         </div>
         <div className="text-xs font-mono tabular-nums text-slate-700 bg-slate-50 border border-slate-200 px-3 py-2 rounded-md">
-          Pinhão {params.motorPinionTeeth}T : Coroa {params.axleSprocketTeeth}T · PWM {params.pwmDutyPercent}% · Massa {compInputs.inspection.massGrams} g · μ={compInputs.wheelFrictionMu.toFixed(2)}
+          {params.motorPinionTeeth}T (Ø{d1}mm) : {params.axleSprocketTeeth}T (Ø{d2}mm) · 4×4 {ztRear}T:{ztFront}T (Ø{d3}mm) · PWM {params.pwmDutyPercent}% · Massa {compInputs.inspection.massGrams} g · μ={compInputs.wheelFrictionMu.toFixed(2)}
         </div>
       </div>
 
@@ -203,24 +215,24 @@ export function VisualEngineeringFormulas({
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
               <div className="sm:col-span-5 bg-slate-50 border border-slate-200 rounded-sm p-2">
                 <svg viewBox="0 0 240 100" className="w-full h-24" role="img" aria-label="Diagrama da relação pinhão e coroa com corrente #25">
-                  {/* Corrente #25 ligando os dois pinhões */}
-                  <line x1="58" y1="34" x2="176" y2="18" stroke="#475569" strokeWidth="2.5" strokeDasharray="4 2" />
-                  <line x1="58" y1="66" x2="176" y2="82" stroke="#475569" strokeWidth="2.5" strokeDasharray="4 2" />
-                  {/* Pinhão Motor */}
-                  <circle cx="58" cy="50" r="17" fill="#fef3c7" stroke="#d97706" strokeWidth="2.2" />
+                  {/* Corrente 1 ligando motor à coroa traseira */}
+                  <line x1="58" y1="30" x2="176" y2="20" stroke="#475569" strokeWidth="2.5" strokeDasharray="4 2" />
+                  <line x1="58" y1="70" x2="176" y2="80" stroke="#475569" strokeWidth="2.5" strokeDasharray="4 2" />
+                  {/* Pinhão Motor (50 mm / 13T) */}
+                  <circle cx="58" cy="50" r="20" fill="#fef3c7" stroke="#d97706" strokeWidth="2.2" />
                   <circle cx="58" cy="50" r="5" fill="#d97706" />
-                  <text x="58" y="90" textAnchor="middle" className="fill-amber-900 text-[10px] font-mono font-bold">
-                    Zp = {params.motorPinionTeeth}T
+                  <text x="58" y="90" textAnchor="middle" className="fill-amber-900 text-[9.5px] font-mono font-bold">
+                    Zp={params.motorPinionTeeth}T (Ø{d1})
                   </text>
-                  {/* Coroa Eixo */}
-                  <circle cx="176" cy="50" r="32" fill="#dbeafe" stroke="#1d4ed8" strokeWidth="2.4" />
+                  {/* Coroa Eixo (75 mm / 18T) */}
+                  <circle cx="176" cy="50" r="30" fill="#dbeafe" stroke="#1d4ed8" strokeWidth="2.4" />
                   <circle cx="176" cy="50" r="8" fill="#1d4ed8" />
-                  <text x="176" y="94" textAnchor="middle" className="fill-blue-900 text-[10px] font-mono font-bold">
-                    Zc = {params.axleSprocketTeeth}T
+                  <text x="176" y="94" textAnchor="middle" className="fill-blue-900 text-[9.5px] font-mono font-bold">
+                    Zc={params.axleSprocketTeeth}T (Ø{d2})
                   </text>
                   {/* Seta de redução */}
                   <text x="115" y="54" textAnchor="middle" className="fill-slate-700 text-[10px] font-mono font-bold">
-                    i = {perf.gearRatio.toFixed(1)}×
+                    i₁ = {perf.gearRatio.toFixed(2)}×
                   </text>
                 </svg>
               </div>
@@ -283,12 +295,12 @@ export function VisualEngineeringFormulas({
 
             <SymbolLegendTable
               rows={[
-                { symbol: 'i', tone: 'violet', meaning: 'Relação de redução da corrente #25', liveValue: `${perf.gearRatio.toFixed(2)} : 1` },
-                { symbol: 'Z', sub: 'c', tone: 'blue', meaning: 'Dentes da coroa no eixo motriz', liveValue: `${params.axleSprocketTeeth} dentes` },
-                { symbol: 'Z', sub: 'p', tone: 'amber', meaning: 'Dentes do pinhão na parafusadeira', liveValue: `${params.motorPinionTeeth} dentes` },
-                { symbol: 'N', sub: 'm', tone: 'amber', meaning: 'Rotação nominal máx. do motor', liveValue: `${params.motorMaxRpm} rpm` },
+                { symbol: 'i', tone: 'violet', meaning: 'Relação cinemática por dentes (Ø dá 75/50 = 1,50)', liveValue: `${perf.gearRatio.toFixed(2)} : 1` },
+                { symbol: 'Z', sub: 'c', tone: 'blue', meaning: `Coroa receptora no eixo traseiro (Ø ${d2} mm)`, liveValue: `${params.axleSprocketTeeth} dentes` },
+                { symbol: 'Z', sub: 'p', tone: 'amber', meaning: `Engrenagem motora na parafusadeira (Ø ${d1} mm)`, liveValue: `${params.motorPinionTeeth} dentes` },
+                { symbol: 'N', sub: 'm', tone: 'amber', meaning: 'Rotação nominal máx. do motor ALOBRAX', liveValue: `${params.motorMaxRpm} rpm` },
                 { symbol: 'D', tone: 'emerald', meaning: 'Fator do ciclo PWM (gatilho R2)', liveValue: `${params.pwmDutyPercent}% (${(params.pwmDutyPercent / 100).toFixed(2)})` },
-                { symbol: 'n', sub: 'r', tone: 'cyan', meaning: 'Rotação final nas rodas da T-12', liveValue: `${perf.wheelRpm.toFixed(0)} rpm` },
+                { symbol: 'n', sub: 'r', tone: 'cyan', meaning: 'Rotação nas rodas traseiras (diant. ' + perf.frontWheelRpm.toFixed(0) + ' rpm)', liveValue: `${perf.wheelRpm.toFixed(0)} rpm` },
               ]}
             />
           </div>
@@ -778,6 +790,158 @@ export function VisualEngineeringFormulas({
           </div>
         </article>
       </div>
+
+      {/* BLOCO 07: COMPRIMENTO DAS CORRENTES 1 e 2 + TRANSFERÊNCIA 4×4 (LARGURA TOTAL) */}
+      <article className="border border-slate-200 rounded-md overflow-hidden bg-white">
+        <div className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-2 ${TONE_HEADER.slate}`}>
+          <h3 className="text-sm font-bold">
+            07. Comprimento da Corrente 1 ({chain.chain1LengthCradleMm.toFixed(1)} mm), Corrente 2 ({chain.chain2LengthMm.toFixed(1)} mm) & Transferência 4×4 ({ztRear}T→{ztFront}T)
+          </h3>
+          <span className="text-xs font-mono tabular-nums font-bold text-blue-800">
+            L₁ = {chain.chain1LengthFlatMm.toFixed(1)}–{chain.chain1LengthCradleMm.toFixed(1)} mm · L₂ = {chain.chain2LengthMm.toFixed(1)} mm
+          </span>
+        </div>
+
+        <div className="p-4 space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            {/* Diagrama Esquemático das 2 Correntes */}
+            <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-sm p-2.5">
+              <svg viewBox="0 0 380 136" className="w-full h-32" role="img" aria-label="Diagrama geométrico das duas correntes: Corrente 1 do motor ao eixo traseiro e Corrente 2 do eixo traseiro ao eixo dianteiro">
+                {/* Corrente 2 (Eixo traseiro Ø40 -> Eixo dianteiro Ø40, C2 = 210 mm) */}
+                <line x1="76" y1="68" x2="306" y2="68" stroke="#047857" strokeWidth="2.5" strokeDasharray="5 3" />
+                <line x1="76" y1="104" x2="306" y2="104" stroke="#047857" strokeWidth="2.5" strokeDasharray="5 3" />
+                {/* Corrente 1 (Eixo traseiro Ø75 -> Motor Ø50, C1 = 108 mm) */}
+                <line x1="76" y1="59" x2="196" y2="30" stroke="#1d4ed8" strokeWidth="2.5" strokeDasharray="4 2" />
+                <line x1="76" y1="113" x2="196" y2="62" stroke="#1d4ed8" strokeWidth="2.5" strokeDasharray="4 2" />
+
+                {/* Eixo traseiro: Coroa 18T (Ø75mm) + Transf 10T (Ø40mm) */}
+                <circle cx="76" cy="86" r="27" fill="#dbeafe" stroke="#1d4ed8" strokeWidth="2" />
+                <circle cx="76" cy="86" r="18" fill="#d1fae5" stroke="#047857" strokeWidth="2" />
+                <text x="76" y="16" textAnchor="middle" className="fill-blue-900 text-[8.5px] font-mono font-bold">
+                  Tras: {params.axleSprocketTeeth}T(Ø{d2}) / {ztRear}T(Ø{d3})
+                </text>
+
+                {/* Motor: 13T (Ø50mm) */}
+                <circle cx="196" cy="46" r="16" fill="#fef3c7" stroke="#d97706" strokeWidth="2.2" />
+                <text x="220" y="20" textAnchor="start" className="fill-amber-900 text-[8.5px] font-mono font-bold">
+                  Motor: {params.motorPinionTeeth}T (Ø{d1})
+                </text>
+
+                {/* Eixo dianteiro: 11T (Ø40mm) */}
+                <circle cx="306" cy="86" r="18" fill="#d1fae5" stroke="#047857" strokeWidth="2.2" />
+                <text x="306" y="58" textAnchor="middle" className="fill-emerald-900 text-[8.5px] font-mono font-bold">
+                  Diant: {ztFront}T (Ø{d4})
+                </text>
+
+                <text x="130" y="34" textAnchor="middle" className="fill-blue-800 text-[8.5px] font-mono font-bold">
+                  L₁={chain.chain1LengthCradleMm.toFixed(1)}mm
+                </text>
+                <text x="191" y="128" textAnchor="middle" className="fill-emerald-800 text-[9px] font-mono font-bold">
+                  C₂={chain.chain2CenterMm}mm → L₂={chain.chain2LengthMm.toFixed(1)}mm
+                </text>
+              </svg>
+            </div>
+
+            {/* Fórmulas de Comprimento + Transferência 4x4 */}
+            <div className="lg:col-span-7 space-y-2.5 text-xs">
+              <div className="bg-slate-50 border border-slate-200 rounded-sm p-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1">
+                  <VarBox symbol="L" sub="1" tone="blue" large />
+                  <span className="font-mono font-bold text-slate-700">= 2·</span>
+                  <VarBox symbol="C" sub="1" tone="violet" />
+                  <span className="font-mono text-slate-600">+</span>
+                  <Fraction
+                    num={
+                      <>
+                        <VarBox symbol="π" tone="slate" />
+                        <span className="font-mono text-slate-600">(</span>
+                        <VarBox symbol="D" sub="1" tone="amber" />
+                        <span className="font-mono text-slate-600">+</span>
+                        <VarBox symbol="D" sub="2" tone="blue" />
+                        <span className="font-mono text-slate-600">)</span>
+                      </>
+                    }
+                    den={<ValBox value="2" tone="slate" />}
+                  />
+                  <span className="font-mono text-slate-600">+</span>
+                  <Fraction
+                    num={
+                      <>
+                        <span className="font-mono text-slate-600">(</span>
+                        <VarBox symbol="D" sub="2" tone="blue" />
+                        <span className="font-mono text-slate-600">−</span>
+                        <VarBox symbol="D" sub="1" tone="amber" />
+                        <span className="font-mono text-slate-600">)²</span>
+                      </>
+                    }
+                    den={
+                      <>
+                        <span className="font-mono text-slate-600">4·</span>
+                        <VarBox symbol="C" sub="1" tone="violet" />
+                      </>
+                    }
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-slate-400 font-mono">→</span>
+                  <ValBox value={`${chain.chain1LengthCradleMm.toFixed(1)} mm`} tone="blue" />
+                  <span className="text-[11px] font-mono text-slate-500">
+                    ({chain.chain1LengthFlatMm.toFixed(1)} mm em C₁=105)
+                  </span>
+                </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 rounded-sm p-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1">
+                  <VarBox symbol="L" sub="2" tone="emerald" large />
+                  <span className="font-mono font-bold text-slate-700">= 2·</span>
+                  <VarBox symbol="C" sub="2" tone="violet" />
+                  <span className="font-mono text-slate-600">+</span>
+                  <Fraction
+                    num={
+                      <>
+                        <VarBox symbol="π" tone="slate" />
+                        <span className="font-mono text-slate-600">(</span>
+                        <VarBox symbol="D" sub="3" tone="emerald" />
+                        <span className="font-mono text-slate-600">+</span>
+                        <VarBox symbol="D" sub="4" tone="emerald" />
+                        <span className="font-mono text-slate-600">)</span>
+                      </>
+                    }
+                    den={<ValBox value="2" tone="slate" />}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-slate-400 font-mono">→</span>
+                  <ValBox value={`2×${chain.chain2CenterMm} + π×${(d3 + d4) / 2}`} tone="slate" />
+                  <span className="font-mono font-bold text-slate-700">=</span>
+                  <ValBox value={`${chain.chain2LengthMm.toFixed(1)} mm`} tone="emerald" />
+                </div>
+              </div>
+
+              <div className="bg-amber-50 border border-amber-200 rounded-sm px-3 py-2 text-[11px] text-amber-950 leading-relaxed">
+                <strong className="font-semibold">Atenção Cinemática 4×4 ({ztRear}T → {ztFront}T):</strong>{' '}
+                O eixo dianteiro gira a{' '}
+                <strong className="font-mono">
+                  n_diant = n_tras × ({ztRear}/{ztFront}) = {perf.frontWheelRpm.toFixed(0)} rpm
+                </strong>{' '}
+                ({chain.axleSpeedMismatchPct.toFixed(1)}% diferente do eixo traseiro de {perf.wheelRpm.toFixed(0)} rpm) com rodas idênticas de Ø {params.wheelDiameterMm.toFixed(2)} mm — caso cause travamento nos trilhos, recomenda-se igualar os dentes ({ztRear}T:{ztRear}T ou {ztFront}T:{ztFront}T).
+              </div>
+            </div>
+          </div>
+
+          <SymbolLegendTable
+            rows={[
+              { symbol: 'L', sub: '1', tone: 'blue', meaning: 'Comprimento total da Corrente 1 (Motor → Eixo traseiro)', liveValue: `${chain.chain1LengthCradleMm.toFixed(1)} mm (C₁=108) / ${chain.chain1LengthFlatMm.toFixed(1)} mm (C₁=105)` },
+              { symbol: 'L', sub: '2', tone: 'emerald', meaning: 'Comprimento total da Corrente 2 (Transferência 4×4)', liveValue: `${chain.chain2LengthMm.toFixed(1)} mm` },
+              { symbol: 'D', sub: '1,2', tone: 'amber', meaning: 'Diâmetros das engrenagens da Corrente 1', liveValue: `D₁=${d1} mm (${params.motorPinionTeeth}T) · D₂=${d2} mm (${params.axleSprocketTeeth}T)` },
+              { symbol: 'D', sub: '3,4', tone: 'emerald', meaning: 'Diâmetros das engrenagens da Corrente 2 (4×4)', liveValue: `D₃=${d3} mm (${ztRear}T) · D₄=${d4} mm (${ztFront}T)` },
+              { symbol: 'C', sub: '1', tone: 'violet', meaning: 'Distância entre centros Motor ↔ Eixo traseiro', liveValue: `105 mm (plano) / ${chain.chain1CenterMm} mm (berço)` },
+              { symbol: 'C', sub: '2', tone: 'violet', meaning: 'Distância entre-eixos Traseiro ↔ Dianteiro', liveValue: `${chain.chain2CenterMm} mm` },
+            ]}
+          />
+        </div>
+      </article>
     </section>
   );
 }

@@ -6,6 +6,7 @@ import {
   BomItem,
 } from '../data/locomotiveData';
 import { BlueprintSection } from './BlueprintSection';
+import { BlueprintConfig } from '../utils/locomotiveBlueprint';
 
 type BomFilter = 'all' | BomItem['category'];
 
@@ -19,7 +20,15 @@ const BOM_CATEGORIES: Array<{ id: BomFilter; label: string }> = [
   { id: 'Fixação & Consumíveis', label: 'Fixação & Consumíveis' },
 ];
 
-export function ConstructionSection() {
+interface ConstructionSectionProps {
+  blueprintConfig?: BlueprintConfig;
+  onChangeBlueprintConfig?: (next: BlueprintConfig) => void;
+}
+
+export function ConstructionSection({
+  blueprintConfig,
+  onChangeBlueprintConfig,
+}: ConstructionSectionProps) {
   const [bomFilter, setBomFilter] = useState<BomFilter>('all');
   const [completedSteps, setCompletedSteps] = useState<Record<string, boolean>>(() => {
     try {
@@ -63,7 +72,7 @@ export function ConstructionSection() {
   return (
     <div className="space-y-10">
       {/* Planta de Construção Executiva: Base MDF com Encaixes + Carenagem 3D Avião / Trem-Bala */}
-      <BlueprintSection />
+      <BlueprintSection config={blueprintConfig} onChangeConfig={onChangeBlueprintConfig} />
 
       {/* Roteiro Passo a Passo com Progresso Persistente */}
       <section className="bg-white border border-slate-200 rounded-lg p-6 lg:p-8 space-y-6">

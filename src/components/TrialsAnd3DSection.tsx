@@ -463,18 +463,18 @@ export function TrialsAnd3DSection({ inputs, onChangeInputs }: TrialsAnd3DSectio
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label htmlFor="comp-pinion" className="block text-xs font-medium text-slate-700 mb-1">
-                  Pinhão Motor (Dentes)
+                  Motor {inputs.drivetrain.motorGearDiameterMm ?? 50} mm (Dentes)
                 </label>
                 <input
                   id="comp-pinion"
                   type="number"
                   min={8}
-                  max={24}
+                  max={28}
                   value={inputs.drivetrain.motorPinionTeeth}
                   onChange={(e) =>
                     onChangeInputs({
                       ...inputs,
-                      drivetrain: { ...inputs.drivetrain, motorPinionTeeth: Number(e.target.value) || 12 },
+                      drivetrain: { ...inputs.drivetrain, motorPinionTeeth: Number(e.target.value) || 13 },
                     })
                   }
                   className="w-full px-3 py-1.5 text-sm font-mono bg-white border border-slate-300 rounded-md"
@@ -483,18 +483,60 @@ export function TrialsAnd3DSection({ inputs, onChangeInputs }: TrialsAnd3DSectio
 
               <div>
                 <label htmlFor="comp-sprocket" className="block text-xs font-medium text-slate-700 mb-1">
-                  Coroa do Eixo (Dentes)
+                  Coroa Eixo {inputs.drivetrain.axleGearDiameterMm ?? 75} mm (Dentes)
                 </label>
                 <input
                   id="comp-sprocket"
                   type="number"
-                  min={18}
+                  min={12}
                   max={60}
                   value={inputs.drivetrain.axleSprocketTeeth}
                   onChange={(e) =>
                     onChangeInputs({
                       ...inputs,
-                      drivetrain: { ...inputs.drivetrain, axleSprocketTeeth: Number(e.target.value) || 36 },
+                      drivetrain: { ...inputs.drivetrain, axleSprocketTeeth: Number(e.target.value) || 18 },
+                    })
+                  }
+                  className="w-full px-3 py-1.5 text-sm font-mono bg-white border border-slate-300 rounded-md"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="comp-transfer-rear" className="block text-xs font-medium text-slate-700 mb-1">
+                  4×4 Traseira {inputs.drivetrain.transferRearDiameterMm ?? 40} mm (T)
+                </label>
+                <input
+                  id="comp-transfer-rear"
+                  type="number"
+                  min={8}
+                  max={30}
+                  value={inputs.drivetrain.transferRearTeeth ?? 10}
+                  onChange={(e) =>
+                    onChangeInputs({
+                      ...inputs,
+                      drivetrain: { ...inputs.drivetrain, transferRearTeeth: Number(e.target.value) || 10 },
+                    })
+                  }
+                  className="w-full px-3 py-1.5 text-sm font-mono bg-white border border-slate-300 rounded-md"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="comp-transfer-front" className="block text-xs font-medium text-slate-700 mb-1">
+                  4×4 Dianteira {inputs.drivetrain.transferFrontDiameterMm ?? 40} mm (T)
+                </label>
+                <input
+                  id="comp-transfer-front"
+                  type="number"
+                  min={8}
+                  max={30}
+                  value={inputs.drivetrain.transferFrontTeeth ?? 11}
+                  onChange={(e) =>
+                    onChangeInputs({
+                      ...inputs,
+                      drivetrain: { ...inputs.drivetrain, transferFrontTeeth: Number(e.target.value) || 11 },
                     })
                   }
                   className="w-full px-3 py-1.5 text-sm font-mono bg-white border border-slate-300 rounded-md"

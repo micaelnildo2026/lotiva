@@ -13,8 +13,24 @@ import { Blueprint3DPreview } from './Blueprint3DPreview';
 import { BlueprintIllustration } from './BlueprintIllustration';
 import { RealisticMechanismShowcase } from './RealisticMechanismShowcase';
 
-export function BlueprintSection() {
-  const [config, setConfig] = useState<BlueprintConfig>(DEFAULT_BLUEPRINT_CONFIG);
+interface BlueprintSectionProps {
+  config?: BlueprintConfig;
+  onChangeConfig?: (next: BlueprintConfig) => void;
+}
+
+export function BlueprintSection({
+  config: controlledConfig,
+  onChangeConfig,
+}: BlueprintSectionProps) {
+  const [localConfig, setLocalConfig] = useState<BlueprintConfig>(DEFAULT_BLUEPRINT_CONFIG);
+  const config = controlledConfig ?? localConfig;
+  const setConfig = (next: BlueprintConfig) => {
+    if (onChangeConfig) {
+      onChangeConfig(next);
+    } else {
+      setLocalConfig(next);
+    }
+  };
   const [exportingStl, setExportingStl] = useState(false);
 
   const metrics = computeAeroMetrics(config);

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_DRIVETRAIN_PARAMS,
+  calculateChainAndTransferMetrics,
   calculateDrivetrainPerformance,
   buildPwmSweepSeries,
   mapControllerToPwm,
@@ -31,6 +32,32 @@ test('calculateDrivetrainPerformance calcula relação, velocidade linear e torq
   // Torque na roda = 60 * 3 * 0.8 = 144 N.m
   assert.equal(result.wheelTorqueNm, 144);
   assert.ok(result.estimatedCurrentA > 0 && result.estimatedCurrentA < 43);
+});
+
+test('DEFAULT_DRIVETRAIN_PARAMS aplica 13T (50mm) -> 18T (75mm) e transferência 4x4 10T -> 11T (40mm)', () => {
+  const perf = calculateDrivetrainPerformance({
+    ...DEFAULT_DRIVETRAIN_PARAMS,
+    pwmDutyPercent: 100,
+  });
+  const chain = calculateChainAndTransferMetrics({
+    ...DEFAULT_DRIVETRAIN_PARAMS,
+    pwmDutyPercent: 100,
+  });
+
+  // Estágio 1: 18 / 13 ≈ 1.3846
+  assert.ok(Math.abs(perf.gearRatio - 18 / 13) < 1e-6);
+  // 1500 / (18/13) = 1083.33 rpm atrás -> dianteira 10/11 = 984.85 rpm
+  assert.ok(Math.abs(perf.wheelRpm - 1083.333) < 0.05);
+  assert.ok(Math.abs(perf.frontWheelRpm - 984.848) < 0.05);
+  // Velocidade a 100% PWM ≈ 14.28 km/h
+  assert.ok(perf.linearSpeedKmh > 14.2 && perf.linearSpeedKmh < 14.35);
+
+  // Comprimentos de corrente: L1 (C1=105 mm -> 407.8 mm, C1=108 mm -> 413.8 mm) e L2 (C2=210 mm -> 545.7 mm)
+  assert.ok(Math.abs(chain.chain1LengthFlatMm - 407.84) < 0.15);
+  assert.ok(Math.abs(chain.chain1LengthCradleMm - 413.80) < 0.15);
+  assert.ok(Math.abs(chain.chain2LengthMm - 545.66) < 0.15);
+  assert.ok(Math.abs(chain.gearRatioStage1Diameter - 1.5) < 1e-6);
+  assert.ok(Math.abs(chain.transferRatioStage2Teeth - 1.1) < 1e-6);
 });
 
 test('calculateDrivetrainPerformance retorna zero de velocidade e alerta nominal quando PWM é 0%', () => {
@@ -147,4 +174,10 @@ test('generateMarkdownReport inclui dimensões CAD e especificações ALOBRAX', 
   assert.match(fullMd, /Regulamento Cavalos de Ferro 2026/);
   assert.match(fullMd, /engate traseiro/);
   assert.match(fullMd, /MDF Finger-Joint/);
+  assert.match(fullMd, /13T/);
+  assert.match(fullMd, /18T/);
+  assert.match(fullMd, /10T/);
+  assert.match(fullMd, /11T/);
+  assert.match(fullMd, /Corrente 1/);
+  assert.match(fullMd, /Corrente 2/);
 });

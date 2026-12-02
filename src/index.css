@@ -17,8 +17,8 @@
 }
 
 @page {
-  size: 60cm 90cm;
-  margin: 0;
+  size: A4 portrait;
+  margin: 12mm;
 }
 
 @media print {
@@ -36,12 +36,42 @@
     max-width: none !important;
   }
 
-  .banner-print-sheet {
+  body[data-print-mode='banner'] .banner-print-sheet {
     width: 60cm !important;
     height: 90cm !important;
     max-width: none !important;
     border: none !important;
     box-shadow: none !important;
   }
+
+  body[data-print-mode='dossier'] #app-shell {
+    display: none !important;
+  }
+
+  body[data-print-mode='dossier'] #dossier-print-backdrop {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  body[data-print-mode='dossier'] #dossier-print-sheet {
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .pdf-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .pdf-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }
+
 

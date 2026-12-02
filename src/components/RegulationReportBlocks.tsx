@@ -1,6 +1,10 @@
 import { ArrowRight, CheckCircle2, Gauge, ShieldCheck, Wrench } from 'lucide-react';
 import { CompetitionInputs, simulateAllTrials } from '../utils/competitionSim';
-import { DrivetrainParams, calculateDrivetrainPerformance } from '../utils/locomotiveMath';
+import {
+  DrivetrainParams,
+  calculateChainAndTransferMetrics,
+  calculateDrivetrainPerformance,
+} from '../utils/locomotiveMath';
 import { SectionTab } from './TopNav';
 import { VisualEngineeringFormulas } from './VisualEngineeringFormulas';
 import { RegulationBarChart } from './RegulationBarChart';
@@ -32,7 +36,7 @@ const MATERIAL_JUSTIFICATIONS = [
     ruleFit: 'Provas 4.2 Tração, 4.3 Elevação, 4.4 Aceleração & 4.5 Cabo de Guerra',
     colorHeader: 'bg-orange-50 border-orange-200 text-orange-950',
     whyChosen:
-      'A caixa de redução planetária integrada já entrega 60–100 N·m no mandril, multiplicados em 3:1 pela corrente #25. Isso gera reserva mecânica imensa (> 4000 N teóricos na roda), fazendo com que o motor nunca estole nas cargas de 20 kg ou rampas; o travamento do modo impacto preserva dentes e corrente.',
+      'A caixa planetária integrada entrega 60–100 N·m no mandril, multiplicados em 1,38:1 pela Corrente 1 (13T Ø 5 cm → 18T Ø 7,5 cm), gerando ~68,1 N·m no eixo (~1949 N teóricos no trilho). O motor sobra em torque nas cargas de 20 kg e entrega até ~14,3 km/h em Aceleração 4.4; travar o modo impacto protege dentes e correntes.',
   },
   {
     component: 'Bateria Li-Ion Embarcada 12V 2,0 Ah (24 Wh)',
@@ -64,14 +68,16 @@ export function RegulationReportBlocks({
   onNavigate,
 }: RegulationReportBlocksProps) {
   const perf = calculateDrivetrainPerformance(params);
+  const chainMetrics = calculateChainAndTransferMetrics(params);
   const summary = simulateAllTrials(compInputs);
+  const fullSpeedPerf = calculateDrivetrainPerformance({ ...params, pwmDutyPercent: 100 });
 
   const wheelRadiusMm = params.wheelDiameterMm / 2;
   const maxSlopeDeg = Number(((Math.atan(compInputs.wheelFrictionMu) * 180) / Math.PI).toFixed(1));
   const helpers20ReqN =
     summary.helpers.stages[summary.helpers.stages.length - 1]?.requiredForceN ?? 15.6;
 
-  // Cálculo dos requisitos mínimos do motor na roda (com folga 1.5x)
+  // Cálculo dos requisitos mínimos do motor na roda
   const reqForcePeakN = Math.max(helpers20ReqN, summary.adhesionMaxN);
   const minMotorTorqueNeededNm = Number(
     ((reqForcePeakN * (wheelRadiusMm / 1000)) / (perf.gearRatio * params.drivetrainEfficiency)).toFixed(2),
@@ -101,9 +107,9 @@ export function RegulationReportBlocks({
     {
       code: 'Prova 4.2',
       name: 'Tração “Helpers” (Engate Traseiro · 2,0 m)',
-      need: `Puxar vagão de 0 até +20 kg pelo engate traseiro (108 mm): exige F ≥ ${helpers20ReqN} N na partida (~${minMotorTorqueNeededNm} N·m no motor em redução ${perf.gearRatio.toFixed(1)}:1)`,
+      need: `Puxar vagão de 0 até +20 kg pelo engate traseiro (108 mm): exige F ≥ ${helpers20ReqN} N na partida (~${minMotorTorqueNeededNm} N·m no motor em redução ${perf.gearRatio.toFixed(2)}:1)`,
       howItWorks:
-        'A redução 3:1 gera folga enorme de torque; o fator decisivo é manter aderência μ·m·g > força resistente com partida suave via gatilho R2.',
+        `A redução ${perf.gearRatio.toFixed(2)}:1 (${params.motorPinionTeeth}T→${params.axleSprocketTeeth}T) entrega ${perf.wheelTorqueNm.toFixed(1)} N·m e a Corrente 2 (${params.transferRearTeeth ?? 10}T→${params.transferFrontTeeth ?? 11}T, ${chainMetrics.chain2LengthMm.toFixed(1)} mm) distribui tração 4×4; aderência μ·m·g define o limite.`,
       result: `Supera até +${summary.helpers.maxLoadPassedKg} kg (${summary.helpers.projectedRank}º prev.)`,
       pts: `${summary.helpers.points} pts`,
       ok: summary.helpers.maxLoadPassedKg >= 20,
@@ -121,9 +127,9 @@ export function RegulationReportBlocks({
     {
       code: 'Prova 4.4',
       name: 'Aceleração (2500 mm / Melhor de 2)',
-      need: 'Alta velocidade linear (~6,5+ km/h) sem patinar na arrancada (limiar de aderência μ·g)',
+      need: 'Alta velocidade linear sem patinar na arrancada (limiar de aderência μ·g · relação rápida favorece reta de 2,5 m)',
       howItWorks:
-        'A relação 12T:36T (3:1) combina rotação de 500 rpm na roda com controle progressivo de rampa no firmware para percorrer 2,5 m em menos de 2 s.',
+        `A relação ${params.motorPinionTeeth}T:${params.axleSprocketTeeth}T (${perf.gearRatio.toFixed(2)}:1) atinge até ${fullSpeedPerf.wheelRpm.toFixed(0)} rpm (${fullSpeedPerf.linearSpeedKmh.toFixed(1)} km/h em 100% PWM) com rampa suave no firmware.`,
       result: `${summary.acceleration.bestTimeS.toFixed(2)} s · ${summary.acceleration.peakSpeedKmh.toFixed(1)} km/h (${summary.acceleration.projectedRank}º prev.)`,
       pts: `${summary.acceleration.points} pts`,
       ok: summary.acceleration.bestTimeS <= 2.2,
@@ -292,8 +298,8 @@ export function RegulationReportBlocks({
             </p>
             <p>
               Para tracionar o vagão máximo de +20 kg na Prova 4.2 ({helpers20ReqN} N) ou atingir o limite de aderência nos trilhos ({summary.adhesionMaxN} N),
-              o motor precisa fornecer apenas <strong className="font-mono text-slate-900">~{minMotorTorqueNeededNm} N·m</strong> na entrada do pinhão 12T — menos
-              de 3% da sua capacidade nominal de 60 N·m. Portanto, o diferencial competitivo para pontuar no topo das provas 4.2, 4.3 e 4.5 é
+              o motor precisa fornecer apenas <strong className="font-mono text-slate-900">~{minMotorTorqueNeededNm} N·m</strong> na entrada da engrenagem {params.motorPinionTeeth}T (Ø {params.motorGearDiameterMm ?? 50} mm) — menos
+              de 2% da sua capacidade nominal de 60 N·m, com Corrente 1 de <strong className="font-mono text-slate-900">{chainMetrics.chain1LengthCradleMm.toFixed(1)} mm</strong> e Corrente 2 de <strong className="font-mono text-slate-900">{chainMetrics.chain2LengthMm.toFixed(1)} mm</strong>. Portanto, o diferencial competitivo para pontuar no topo das provas 4.2, 4.3 e 4.5 é
               maximizar a massa aderente dentro do teto de <strong className="text-slate-900">8000 g</strong>, aplicar banda de atrito para elevar{' '}
               <strong className="font-mono text-slate-900">μ ≥ 0,38</strong> e posicionar o{' '}
               <strong className="text-slate-900">engate traseiro rígido a 108 mm</strong> alinhado ao chassi de MDF.

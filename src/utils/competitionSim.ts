@@ -119,8 +119,16 @@ export const DEFAULT_INSPECTION_SPEC: InspectionSpec = {
 
 export const DEFAULT_COMPETITION_INPUTS: CompetitionInputs = {
   drivetrain: {
-    motorPinionTeeth: 12,
-    axleSprocketTeeth: 36,
+    motorPinionTeeth: 13,
+    axleSprocketTeeth: 18,
+    motorGearDiameterMm: 50,
+    axleGearDiameterMm: 75,
+    transferRearTeeth: 10,
+    transferRearDiameterMm: 40,
+    transferFrontTeeth: 11,
+    transferFrontDiameterMm: 40,
+    motorCenterDistanceMm: 108,
+    wheelbaseMm: 210,
     wheelDiameterMm: 69.91,
     trackGaugeMm: 150,
     motorTorqueNm: 60,
