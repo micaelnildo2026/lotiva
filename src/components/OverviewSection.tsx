@@ -1,4 +1,4 @@
-import { AlertTriangle, FileDown, RotateCcw } from 'lucide-react';
+import { AlertTriangle, FileDown, FileText, RotateCcw } from 'lucide-react';
 import {
   DrivetrainParams,
   DEFAULT_DRIVETRAIN_PARAMS,
@@ -18,6 +18,7 @@ interface OverviewSectionProps {
   onChangeCompInputs: (next: CompetitionInputs) => void;
   onNavigate: (tab: SectionTab) => void;
   onExportCompletePdf?: () => void;
+  onOpenGoogleDocs?: () => void;
 }
 
 const MOTOR_BATTERY_SPECS = [
@@ -78,6 +79,7 @@ export function OverviewSection({
   onChangeCompInputs,
   onNavigate,
   onExportCompletePdf,
+  onOpenGoogleDocs,
 }: OverviewSectionProps) {
   const perf = calculateDrivetrainPerformance(params);
   const chainMetrics = calculateChainAndTransferMetrics(params);
@@ -181,6 +183,17 @@ export function OverviewSection({
               >
                 Planta MDF + Carenagem 3D
               </button>
+              {onOpenGoogleDocs && (
+                <button
+                  type="button"
+                  onClick={onOpenGoogleDocs}
+                  data-testid="overview-google-docs-btn"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-blue-900 bg-blue-50 border border-blue-300 hover:bg-blue-100 rounded-md transition-colors whitespace-nowrap shrink-0"
+                >
+                  <FileText className="w-4 h-4 text-blue-700" aria-hidden="true" />
+                  <span>Relatório Google Docs (.DOCX)</span>
+                </button>
+              )}
               {onExportCompletePdf && (
                 <button
                   type="button"

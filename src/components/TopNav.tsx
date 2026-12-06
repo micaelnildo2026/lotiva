@@ -16,6 +16,7 @@ interface TopNavProps {
   onExportReport: () => void;
   onExportCompletePdf: () => void;
   onOpenDossierPreview: () => void;
+  onOpenGoogleDocs: () => void;
   isExportingPdf: boolean;
   pdfStatusMessage?: string | null;
 }
@@ -36,6 +37,7 @@ export function TopNav({
   onExportReport,
   onExportCompletePdf,
   onOpenDossierPreview,
+  onOpenGoogleDocs,
   isExportingPdf,
   pdfStatusMessage,
 }: TopNavProps) {
@@ -119,7 +121,7 @@ export function TopNav({
             ) : (
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
             )}
-            <span>{isExportingPdf ? 'Gerando PDF...' : 'Exportar PDF / Relatório'}</span>
+            <span>{isExportingPdf ? 'Gerando...' : 'Exportar Docs / PDF'}</span>
             <ChevronDown className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
           </button>
 
@@ -132,15 +134,36 @@ export function TopNav({
               <button
                 type="button"
                 role="menuitem"
+                data-testid="btn-open-google-docs-modal"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenGoogleDocs();
+                }}
+                className="w-full text-left px-4 py-2.5 hover:bg-blue-50 transition-colors flex items-start gap-3"
+              >
+                <FileText className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <p className="text-xs font-bold text-slate-900">
+                    Baixar Relatório Google Docs (.DOCX · Modelo UFSC)
+                  </p>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    Edite integrantes/grupo e baixe .docx no padrão UFSC com cálculos coloridos, imagens 3D e animações.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                role="menuitem"
                 data-testid="btn-export-complete-pdf"
                 disabled={isExportingPdf}
                 onClick={() => {
                   setMenuOpen(false);
                   onExportCompletePdf();
                 }}
-                className="w-full text-left px-4 py-2.5 hover:bg-blue-50 transition-colors flex items-start gap-3 disabled:opacity-60"
+                className="w-full text-left px-4 py-2.5 hover:bg-blue-50 transition-colors flex items-start gap-3 border-t border-slate-100 disabled:opacity-60"
               >
-                <FileDown className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <FileDown className="w-4 h-4 text-slate-700 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p className="text-xs font-bold text-slate-900">
                     Baixar PDF Completo (Relatório + Todas as Páginas)

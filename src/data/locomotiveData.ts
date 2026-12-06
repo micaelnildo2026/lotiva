@@ -51,6 +51,19 @@ export interface DiagnosticItem {
 
 export const CAD_AND_PHOTO_ASSETS: MediaAsset[] = [
   {
+    id: 'carenagem-aero-3d',
+    title: 'Carenagem 3D Aerodinâmica — Trem-Bala / Avião',
+    category: 'cad-chassi',
+    src: '/assets/aistudio/IMG-20261125-WA0032_3e2c74c3.jpg',
+    caption:
+      'Modelo CAD da carenagem monobloco impressa em 3D (estilo trem-bala/avião) com frente inclinada, janelas laterais onduladas de ventilação, rasgo superior de acesso ao driver BTS7960/ESP32 e recortes semicirculares inferiores para os eixos.',
+    highlights: [
+      'Perfil dianteiro aerodinâmico reduz arrasto e integra estética ferroviária moderna (Prova 4.1).',
+      'Janelas laterais e rasgo superior dissipam calor do driver BTS7960 43A e facilitam inspeção.',
+      'Recortes semicirculares inferiores permitem passagem livre dos eixos de bitola 150 mm.',
+    ],
+  },
+  {
     id: 'montagem-isometrica',
     title: 'Montagem Completa — Isométrica Frontal',
     category: 'cad-montagem',

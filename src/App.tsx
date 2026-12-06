@@ -8,6 +8,7 @@ import { ElectronicsSection } from './components/ElectronicsSection';
 import { DEFAULT_FIRMWARE_CONFIG, FirmwareSection } from './components/FirmwareSection';
 import { ConstructionSection } from './components/ConstructionSection';
 import { DossierPrintModal } from './components/DossierPrintModal';
+import { GoogleDocsModal } from './components/GoogleDocsModal';
 import {
   DEFAULT_DRIVETRAIN_PARAMS,
   DrivetrainParams,
@@ -26,6 +27,11 @@ import {
 import { BannerMetadata, DEFAULT_BANNER_METADATA } from './utils/bannerRenderer';
 import { CompletePdfExportInput } from './utils/pdfExportManifest';
 import { exportCompleteLocomotivePdf } from './utils/pdfExporter';
+import {
+  DEFAULT_GOOGLE_DOCS_META,
+  GoogleDocsReportMetadata,
+  exportLocomotiveGoogleDocx,
+} from './utils/googleDocsExporter';
 import cutaway3dImg from './assets/images/locomotiva_3d_cutaway_limpo_1795629119771.jpg';
 import drivetrainCloseImg from './assets/images/mecanismo_transmissao_corrente_3d_1795629099586.jpg';
 
@@ -68,6 +74,11 @@ export default function App() {
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [dossierModalOpen, setDossierModalOpen] = useState(false);
   const [pdfStatusMessage, setPdfStatusMessage] = useState<string | null>(null);
+  const [googleDocsMeta, setGoogleDocsMeta] =
+    useState<GoogleDocsReportMetadata>(DEFAULT_GOOGLE_DOCS_META);
+  const [googleDocsModalOpen, setGoogleDocsModalOpen] = useState(false);
+  const [isExportingDocx, setIsExportingDocx] = useState(false);
+  const [docxStatusMessage, setDocxStatusMessage] = useState<string | null>(null);
 
   const handleSelectTab = (tab: SectionTab) => {
     setActiveTab(tab);
@@ -143,6 +154,20 @@ export default function App() {
     }
   };
 
+  const handleExportGoogleDocx = async () => {
+    if (isExportingDocx) return;
+    setIsExportingDocx(true);
+    setDocxStatusMessage(null);
+    try {
+      const result = await exportLocomotiveGoogleDocx(buildCurrentPdfInput(), googleDocsMeta);
+      const sizeKb = Math.max(1, Math.round(result.byteLength / 1024));
+      setDocxStatusMessage(`.DOCX baixado (${sizeKb} KB · ${result.figureCount} figs.)`);
+      window.setTimeout(() => setDocxStatusMessage(null), 6000);
+    } finally {
+      setIsExportingDocx(false);
+    }
+  };
+
   return (
     <div id="top" className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <div id="app-shell" className="min-h-screen flex flex-col">
@@ -152,8 +177,9 @@ export default function App() {
           onExportReport={handleExportReport}
           onExportCompletePdf={handleExportCompletePdf}
           onOpenDossierPreview={() => setDossierModalOpen(true)}
-          isExportingPdf={isExportingPdf}
-          pdfStatusMessage={pdfStatusMessage}
+          onOpenGoogleDocs={() => setGoogleDocsModalOpen(true)}
+          isExportingPdf={isExportingPdf || isExportingDocx}
+          pdfStatusMessage={docxStatusMessage ?? pdfStatusMessage}
         />
 
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
@@ -165,6 +191,7 @@ export default function App() {
               onChangeCompInputs={handleChangeCompInputs}
               onNavigate={handleSelectTab}
               onExportCompletePdf={handleExportCompletePdf}
+              onOpenGoogleDocs={() => setGoogleDocsModalOpen(true)}
             />
           )}
           {activeTab === 'trials' && (
@@ -237,6 +264,17 @@ export default function App() {
         onDownloadPdf={handleExportCompletePdf}
         isGeneratingPdf={isExportingPdf}
         exportInput={buildCurrentPdfInput()}
+      />
+
+      <GoogleDocsModal
+        isOpen={googleDocsModalOpen}
+        onClose={() => setGoogleDocsModalOpen(false)}
+        exportInput={buildCurrentPdfInput()}
+        meta={googleDocsMeta}
+        onChangeMeta={setGoogleDocsMeta}
+        onDownloadDocx={handleExportGoogleDocx}
+        isGeneratingDocx={isExportingDocx}
+        lastExportMessage={docxStatusMessage}
       />
     </div>
   );

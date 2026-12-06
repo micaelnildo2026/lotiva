@@ -8,6 +8,11 @@ import {
 import { SectionTab } from './TopNav';
 import { VisualEngineeringFormulas } from './VisualEngineeringFormulas';
 import { RegulationBarChart } from './RegulationBarChart';
+import {
+  DEFAULT_PROJECT_COSTS,
+  computeCostTotals,
+  formatBrl,
+} from '../utils/googleDocsExporter';
 
 interface RegulationReportBlocksProps {
   params: DrivetrainParams;
@@ -347,6 +352,51 @@ export function RegulationReportBlocks({
               </div>
             </article>
           ))}
+        </div>
+
+        {/* Levantamento de Custos do Projeto */}
+        <div className="border-t border-slate-200 pt-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold text-slate-900">
+                6.1 Levantamento de Custos dos Materiais e Componentes (Comprovantes Reais)
+              </h3>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Valores consolidados incluindo impressão 3D PETG preto, controle PS4, eletrônica (BTS7960 + ESP32 = R$ 77,82), kit furadeira/parafusadeira 48V e ferramental.
+              </p>
+            </div>
+            <div className="bg-emerald-50 border border-emerald-200 rounded-md px-3.5 py-2 text-right">
+              <p className="text-[11px] text-emerald-800 font-medium">Total Parcial Comprovado</p>
+              <p className="text-base font-bold font-mono tabular-nums text-emerald-950">
+                {formatBrl(computeCostTotals(DEFAULT_PROJECT_COSTS).totalPaidBrl)}
+              </p>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto border border-slate-200 rounded-md">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-700">
+                <tr>
+                  <th className="py-2.5 px-3 font-semibold">Descrição do Item</th>
+                  <th className="py-2.5 px-3 font-semibold">Qtd.</th>
+                  <th className="py-2.5 px-3 font-semibold">Observação / Comprovante</th>
+                  <th className="py-2.5 px-3 font-semibold text-right">Valor (R$)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200">
+                {DEFAULT_PROJECT_COSTS.map((item) => (
+                  <tr key={item.id} className="hover:bg-slate-50">
+                    <td className="py-2 px-3 font-medium text-slate-900">{item.description}</td>
+                    <td className="py-2 px-3 font-mono text-slate-600 whitespace-nowrap">{item.quantity}</td>
+                    <td className="py-2 px-3 text-slate-600">{item.note}</td>
+                    <td className="py-2 px-3 text-right font-mono tabular-nums font-semibold text-slate-900 whitespace-nowrap">
+                      {formatBrl(item.paidAmountBrl)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </div>
