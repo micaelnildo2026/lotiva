@@ -55,8 +55,8 @@ export const CHASSIS_CONSTANTS = {
   baseWidthMm: 132, // Encaixa no vão interno (136 mm) entre as rodas (bitola 150 mm)
   sideRailHeightMm: 64,
   axleOffsetXMm: 105, // Entre-eixos = 210 mm
-  axleCenterFromRailMm: 34.95, // Raio da pista Ø 69,91 mm
-  wheelOuterDiaMm: 73.4,
+  axleCenterFromRailMm: 30.0, // Raio da pista Ø 60 mm
+  wheelOuterDiaMm: 63.5, // Flange sobre pista Ø 60 mm
   wheelWidthMm: 14.3,
   bearingBoreDiaMm: 13.0, // Ponta do eixo D-roda-eixo.pdf
   baseBottomClearanceMm: 22.0, // Altura livre do fundo da placa MDF acima do trilho
@@ -240,7 +240,7 @@ export function generateMdfLaserSvg(cfg: BlueprintConfig): string {
     )
     .join('\n    ');
 
-  // Recortes para as 4 rodas (Ø 73,4 mm em bitola 150 mm -> x = 190 ± 105 mm -> 85 mm e 295 mm relativo à placa)
+  // Recortes para as 4 rodas (pista Ø 60 mm / flange Ø 63,5 mm em bitola 150 mm -> x = 190 ± 105 mm -> 85 mm e 295 mm relativo à placa)
   const wheelCutoutsSvg = [65, 275]
     .map(
       (wx) =>

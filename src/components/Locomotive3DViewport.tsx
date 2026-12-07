@@ -57,7 +57,7 @@ function detectSoftwareWebGL(): boolean {
  * Monta uma locomotiva T-12 articulada em escala (1 unidade = 100 mm = 1 dm):
  * - Comprimento: 3.50 (350 mm), Largura: 2.20 (220 mm), Altura: 2.00 (200 mm)
  * - Bitola oficial centro-a-centro das rodas: 1.50 (150 mm)
- * - Roda perfil R10: Ø 73,4 mm flange / Ø 69,91 mm pista
+ * - Roda perfil R10: Ø 60,0 mm pista / Ø 63,5 mm flange
  * - Altura dos engates: 1.08 (108 mm)
  */
 function buildProceduralT12(bodyColorHex = 0x2563eb): {
@@ -164,24 +164,24 @@ function buildProceduralT12(bodyColorHex = 0x2563eb): {
     root.add(lamp);
   }
 
-  // Conjunto de Rodas (LatheGeometry com sulco côncavo R10 e flange Ø 73.4mm)
-  // Raio pista = 0.34955 (69.91 mm), Raio flange = 0.367 (73.4 mm)
+  // Conjunto de Rodas (LatheGeometry com sulco côncavo R10, pista Ø 60 mm e flange Ø 63,5 mm)
+  // Raio pista = 0.300 (60.0 mm), Raio flange = 0.3175 (63.5 mm)
   const wheelProfile: THREE.Vector2[] = [
     new THREE.Vector2(0.088, -0.072),
-    new THREE.Vector2(0.367, -0.072),
-    new THREE.Vector2(0.367, -0.048),
-    new THREE.Vector2(0.3495, -0.018),
-    new THREE.Vector2(0.344, 0.0),
-    new THREE.Vector2(0.3495, 0.018),
-    new THREE.Vector2(0.367, 0.048),
-    new THREE.Vector2(0.367, 0.072),
+    new THREE.Vector2(0.3175, -0.072),
+    new THREE.Vector2(0.3175, -0.048),
+    new THREE.Vector2(0.3, -0.018),
+    new THREE.Vector2(0.295, 0.0),
+    new THREE.Vector2(0.3, 0.018),
+    new THREE.Vector2(0.3175, 0.048),
+    new THREE.Vector2(0.3175, 0.072),
     new THREE.Vector2(0.088, 0.072),
   ];
   const wheelGeom = new THREE.LatheGeometry(wheelProfile, 28);
   wheelGeom.rotateX(Math.PI / 2); // eixo de rotação ao longo de Z (bitola)
 
   const axlePositionsX = [-1.05, 1.05];
-  const wheelY = 0.3495; // pista toca exatamente y = 0 (topo do trilho)
+  const wheelY = 0.3; // pista toca exatamente y = 0 (topo do trilho)
   const gaugeHalfZ = 0.75; // 150 mm centro-a-centro (±75 mm)
 
   for (const ax of axlePositionsX) {
@@ -201,7 +201,7 @@ function buildProceduralT12(bodyColorHex = 0x2563eb): {
       wheel.position.set(ax, wheelY, side * gaugeHalfZ);
       wheel.castShadow = true;
       // Marcador radial visível para evidenciar o giro da roda
-      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.155), bronzeMat);
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.05, 0.155), bronzeMat);
       wheel.add(spoke);
       root.add(wheel);
       wheels.push(wheel);

@@ -367,16 +367,16 @@ export function buildMdfChassisExplodable(cfg: BlueprintConfig): {
   esp32.position.set(0.12, 1.02, -0.3);
   electronicsDeckGroup.add(esp32);
 
-  // 5. Rodados bitola 150 mm (R10 Ø 73.4 / Ø 69.91), eixos e motor ALOBRAX central
+  // 5. Rodados bitola 150 mm (4 rodas Ø 60 mm pista / Ø 63,5 mm flange), eixos e motor ALOBRAX central
   const wheelProfile: THREE.Vector2[] = [
     new THREE.Vector2(0.088, -0.072),
-    new THREE.Vector2(0.367, -0.072),
-    new THREE.Vector2(0.367, -0.048),
-    new THREE.Vector2(0.3495, -0.018),
-    new THREE.Vector2(0.344, 0.0),
-    new THREE.Vector2(0.3495, 0.018),
-    new THREE.Vector2(0.367, 0.048),
-    new THREE.Vector2(0.367, 0.072),
+    new THREE.Vector2(0.3175, -0.072),
+    new THREE.Vector2(0.3175, -0.048),
+    new THREE.Vector2(0.3, -0.018),
+    new THREE.Vector2(0.295, 0.0),
+    new THREE.Vector2(0.3, 0.018),
+    new THREE.Vector2(0.3175, 0.048),
+    new THREE.Vector2(0.3175, 0.072),
     new THREE.Vector2(0.088, 0.072),
   ];
   const wheelGeom = new THREE.LatheGeometry(wheelProfile, 26);
@@ -386,13 +386,13 @@ export function buildMdfChassisExplodable(cfg: BlueprintConfig): {
   for (const ax of [-1.05, 1.05]) {
     const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 1.98, 18), steelMat);
     axle.rotation.x = Math.PI / 2;
-    axle.position.set(ax, 0.3495, 0);
+    axle.position.set(ax, 0.3, 0);
     drivetrainGroup.add(axle);
 
     for (const side of [-1, 1]) {
       const wheel = new THREE.Mesh(wheelGeom, steelMat);
-      wheel.position.set(ax, 0.3495, side * gaugeHalfZ);
-      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.155), bronzeMat);
+      wheel.position.set(ax, 0.3, side * gaugeHalfZ);
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.05, 0.155), bronzeMat);
       wheel.add(spoke);
       drivetrainGroup.add(wheel);
       wheels.push(wheel);
@@ -400,7 +400,7 @@ export function buildMdfChassisExplodable(cfg: BlueprintConfig): {
 
     const sprocket = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 18), bronzeMat);
     sprocket.rotation.x = Math.PI / 2;
-    sprocket.position.set(ax, 0.3495, 0.36);
+    sprocket.position.set(ax, 0.3, 0.36);
     drivetrainGroup.add(sprocket);
   }
 

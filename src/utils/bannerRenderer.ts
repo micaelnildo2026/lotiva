@@ -110,7 +110,7 @@ export async function renderBannerToDataUrl(
   };
 
   // Hero Isométrica CAD + Cards Mecânicos
-  drawCard(72, 396, 1020, 660, '01. PROJETO MECÂNICO & CHASSI CAD (350 × 220 × 200 MM)');
+  drawCard(72, 396, 1020, 660, '01. MODELO REAL & CAD (250 × 200 × 180 MM · C×L×A)');
   if (cadIso) {
     ctx.drawImage(cadIso, 110, 470, 940, 560);
   }
@@ -138,8 +138,8 @@ export async function renderBannerToDataUrl(
   ctx.fillText('BITOLA 150 mm', 1425, 868);
   ctx.fillStyle = '#334155';
   ctx.font = '500 22px "IBM Plex Sans", sans-serif';
-  ctx.fillText('Pista Ø 69,91 mm (R10)', 1425, 912);
-  ctx.fillText('Flange Ø 73,4 mm', 1425, 948);
+  ctx.fillText('Pista Ø 60,0 mm (4 rodas)', 1425, 912);
+  ctx.fillText('Flange Ø 63,5 mm', 1425, 948);
   ctx.fillText(`Engate ${inputs.inspection.couplerHeightMm} mm`, 1425, 984);
   ctx.fillText(`Massa ${inputs.inspection.massGrams} g (≤ 8000 g)`, 1425, 1020);
 
@@ -221,7 +221,7 @@ export async function renderBannerToDataUrl(
   const notes = [
     '• Travamento mecânico do seletor ALOBRAX em furação direta: modo impacto (0–3000 RPM) desabilitado na operação ferroviária.',
     '• Proteção do barramento 12V com chave geral 30 A, fusível 35 A e conversor Buck 5V com capacitor 470 µF anti-brownout.',
-    '• Eixos usinados conforme D-roda-eixo.pdf ajustados rigorosamente para bitola de 150 mm entre centros das rodas (pista Ø 69,91 mm).',
+    '• Eixos usinados conforme D-roda-eixo.pdf ajustados rigorosamente para bitola de 150 mm entre centros das rodas (pista Ø 60,0 mm).',
     '• Firmware ESP32 com rampa suave (slew-rate), PWM 20 kHz silencioso no BTS7960 e failsafe automático < 350 ms via DualShock 4.',
   ];
   ctx.fillStyle = '#1e293b';

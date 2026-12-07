@@ -241,7 +241,7 @@ export function DossierPrintModal({
                 className="w-full h-44 object-contain bg-white rounded-sm p-2"
               />
               <figcaption className="text-xs text-slate-600">
-                Fig. 01 — Conjunto CAD 350 × 220 × 200 mm com bitola de 150 mm e engate traseiro a 108 mm.
+                Fig. 01 — Conjunto CAD & modelo real (250 × 200 × 180 mm · C×L×A) com bitola de 150 mm e engate traseiro a 108 mm.
               </figcaption>
             </figure>
             <figure className="bg-slate-50 border border-slate-200 rounded-md p-3 space-y-2">

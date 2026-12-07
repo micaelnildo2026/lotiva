@@ -100,7 +100,7 @@ export function MechanicsSection() {
               viewBox="0 0 420 220"
               className="w-full h-52 bg-white border border-slate-200 rounded-sm"
               role="img"
-              aria-label="Diagrama lateral cotado da carcaça 350 por 200 mm"
+              aria-label="Diagrama lateral cotado do modelo real: comprimento 250 mm, altura 180 mm e largura 200 mm"
             >
               {/* Perfil externo */}
               <path
@@ -125,20 +125,25 @@ export function MechanicsSection() {
               {/* Motor central */}
               <rect x="165" y="128" width="58" height="30" rx="6" fill="#f59e0b" fillOpacity="0.4" stroke="#b45309" strokeWidth="1.5" />
 
-              {/* Cota 350 mm */}
+              {/* Largura real informada */}
+              <text x="210" y="20" textAnchor="middle" className="fill-slate-600 text-[10px] font-mono font-semibold">
+                Modelo Real · Largura: 200 mm · C×L×A: 250 × 200 × 180 mm
+              </text>
+
+              {/* Cota 250 mm (Comprimento) */}
               <line x1="55" y1="192" x2="365" y2="192" stroke="#1d4ed8" strokeWidth="1.2" />
               <line x1="55" y1="170" x2="55" y2="198" stroke="#94a3b8" strokeWidth="1" />
               <line x1="365" y1="148" x2="365" y2="198" stroke="#94a3b8" strokeWidth="1" />
               <text x="210" y="187" textAnchor="middle" className="fill-blue-800 text-[11px] font-mono font-semibold">
-                350 mm
+                250 mm (Comprimento)
               </text>
 
-              {/* Cota 200 mm */}
+              {/* Cota 180 mm (Altura) */}
               <line x1="390" y1="35" x2="390" y2="165" stroke="#1d4ed8" strokeWidth="1.2" />
               <line x1="205" y1="35" x2="396" y2="35" stroke="#94a3b8" strokeWidth="1" />
               <line x1="335" y1="165" x2="396" y2="165" stroke="#94a3b8" strokeWidth="1" />
               <text x="382" y="102" textAnchor="end" className="fill-blue-800 text-[11px] font-mono font-semibold">
-                200 mm
+                180 mm (Alt.)
               </text>
             </svg>
 
@@ -147,7 +152,7 @@ export function MechanicsSection() {
               viewBox="0 0 420 220"
               className="w-full h-52 bg-white border border-slate-200 rounded-sm"
               role="img"
-              aria-label="Diagrama cotado do conjunto roda-eixo bitola 150 mm e diâmetro 73,4 mm"
+              aria-label="Diagrama cotado do conjunto roda-eixo bitola 150 mm e pista de 60 mm"
             >
               {/* Linha de centro */}
               <line x1="30" y1="100" x2="390" y2="100" stroke="#94a3b8" strokeDasharray="6 3" strokeWidth="1" />
@@ -181,7 +186,7 @@ export function MechanicsSection() {
                 150 mm (bitola centro a centro)
               </text>
               <text x="86" y="28" textAnchor="middle" className="fill-slate-800 text-[10px] font-mono">
-                Roda Ø73,4 / Pista Ø69,91
+                Roda Ø60,0 (Flange Ø63,5)
               </text>
               <text x="362" y="75" textAnchor="middle" className="fill-slate-800 text-[10px] font-mono">
                 Ø13

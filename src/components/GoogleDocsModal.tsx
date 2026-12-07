@@ -21,7 +21,6 @@ import {
   renderColoredCalculationsPngs,
   renderTrialAnimationSequencesPngs,
 } from '../utils/reportVisualSnapshots';
-import { generateMdfLaserSvg } from '../utils/locomotiveBlueprint';
 import { ResilientImage } from './ResilientImage';
 
 interface GoogleDocsModalProps {
@@ -78,7 +77,6 @@ export function GoogleDocsModal({
   if (!isOpen) return null;
 
   const content = buildUfscReportContent(exportInput, meta);
-  const mdfLaserSvg = generateMdfLaserSvg(exportInput.blueprintConfig);
 
   const handleMemberChange = (
     idx: number,
@@ -127,41 +125,47 @@ export function GoogleDocsModal({
   const resolvePreviewImageUrls = (figId: string): string[] => {
     switch (figId) {
       case 'fig-1':
-        return ['/assets/aistudio/IMG-20261125-WA0032_3e2c74c3.jpg'];
+        return ['/assets/aistudio/Screenshot_20261125-171100_df2a1150.png'];
       case 'fig-2':
+        return [
+          '/assets/aistudio/IMG-20261125-WA0041_2__b642669b.jpg',
+          '/assets/aistudio/IMG-20261201-WA0007_2__44ce4740.jpg',
+        ];
+      case 'fig-3':
         return [
           '/assets/aistudio/Screenshot_20261123-131921_be2744b3.png',
           '/assets/aistudio/Screenshot_20261123-132010_c894acef.png',
         ];
-      case 'fig-3':
+      case 'fig-4':
         return [
           '/assets/aistudio/Screenshot_20261123-131937_f8cb4674.png',
-          '/assets/aistudio/Screenshot_20261123-131814_2c8688c7.png',
           '/assets/aistudio/Screenshot_20261124-174743_ebaa58b6.png',
         ];
-      case 'fig-4':
+      case 'fig-5':
         return [
           '/assets/aistudio/IMG_20261125_122357217_afc1e6d3.jpg',
           '/assets/aistudio/IMG_20261125_122524076_4196c67b.jpg',
         ];
-      case 'fig-5':
+      case 'fig-6':
+        return ['/assets/aistudio/IMG_20261206_015956184_657a4bb8.jpg'];
+      case 'fig-7':
         return [
           exportInput.mechanismImages?.cutawaySrc ?? '',
           exportInput.mechanismImages?.closeupSrc ?? '',
         ].filter(Boolean);
-      case 'fig-6':
-        return calcSnapshots ? [calcSnapshots.board1TransmissionAndTorque.dataUrl] : [];
-      case 'fig-7':
-        return calcSnapshots ? [calcSnapshots.board2ForcesRampAndBattery.dataUrl] : [];
       case 'fig-8':
-        return calcSnapshots ? [calcSnapshots.board3ChainsAndBarChart.dataUrl] : [];
+        return calcSnapshots ? [calcSnapshots.board1TransmissionAndTorque.dataUrl] : [];
       case 'fig-9':
-        return animSnapshots ? [animSnapshots.helpers.dataUrl] : [];
+        return calcSnapshots ? [calcSnapshots.board2ForcesRampAndBattery.dataUrl] : [];
       case 'fig-10':
-        return animSnapshots ? [animSnapshots.elevation.dataUrl] : [];
+        return calcSnapshots ? [calcSnapshots.board3ChainsAndBarChart.dataUrl] : [];
       case 'fig-11':
-        return animSnapshots ? [animSnapshots.acceleration.dataUrl] : [];
+        return animSnapshots ? [animSnapshots.helpers.dataUrl] : [];
       case 'fig-12':
+        return animSnapshots ? [animSnapshots.elevation.dataUrl] : [];
+      case 'fig-13':
+        return animSnapshots ? [animSnapshots.acceleration.dataUrl] : [];
+      case 'fig-14':
         return animSnapshots ? [animSnapshots.tugOfWar.dataUrl] : [];
       default:
         return [];
@@ -385,8 +389,8 @@ export function GoogleDocsModal({
             <ul className="list-disc list-inside space-y-1">
               <li>Cabeçalho oficial UFSC Campus Joinville + tabela do grupo</li>
               <li>Seção 1 (Introdução + 4 palavras-chave definidas)</li>
-              <li>Seção 2 (Materiais e Métodos: MDF, Impressão 3D, ALOBRAX, BTS7960)</li>
-              <li>Seção 3 (Resultados e Discussão com 4 Tabelas, 2 Quadros e 13 Figuras)</li>
+              <li>Seção 2 (Materiais e Métodos: Carcaça 3D Inicial → PETG Preto, ALOBRAX, BTS7960)</li>
+              <li>Seção 3 (Resultados e Discussão com 4 Tabelas, 2 Quadros e {content.figures.length} Figuras)</li>
               <li>Tabela 4 completa com custos e valores das imagens anexas</li>
               <li>3 pranchas de Cálculos Visuais Coloridos + Gráfico Comparativo</li>
               <li>4 pranchas de Animação por Quadros das Provas 4.2 a 4.5</li>
@@ -633,7 +637,7 @@ export function GoogleDocsModal({
               {/* Quadro 1 */}
               <div className="space-y-1.5 pt-2">
                 <p className="text-xs text-center">
-                  <strong>Quadro 1 –</strong> Justificativa de engenharia para seleção dos materiais (MDF, Impressão 3D, Aço 1045) e posicionamento traseiro do engate.
+                  <strong>Quadro 1 –</strong> Justificativa de engenharia para seleção dos materiais (Carcaça Inicial 3D → PETG Preto Compacto, Aço 1045) e posicionamento traseiro do engate.
                 </p>
                 <table className="w-full text-[11px] border border-slate-800 border-collapse">
                   <thead>
@@ -661,7 +665,7 @@ export function GoogleDocsModal({
                 </p>
               </div>
 
-              {/* Figuras 1 a 13 */}
+              {/* Figuras 1 a 14 */}
               <div className="space-y-6 pt-3">
                 {content.figures.map((fig) => {
                   const urls = resolvePreviewImageUrls(fig.id);
@@ -671,35 +675,28 @@ export function GoogleDocsModal({
                         <strong>Figura {fig.number} –</strong> {fig.caption}
                       </figcaption>
 
-                      {fig.id === 'fig-13' ? (
-                        <div
-                          className="max-w-lg mx-auto border border-slate-200 p-2 bg-white overflow-hidden [&_svg]:w-full [&_svg]:h-auto"
-                          dangerouslySetInnerHTML={{ __html: mdfLaserSvg }}
-                        />
-                      ) : (
-                        <div
-                          className={`grid gap-3 ${
-                            urls.length === 1
-                              ? 'grid-cols-1'
-                              : urls.length === 2
-                                ? 'grid-cols-2'
-                                : 'grid-cols-3'
-                          }`}
-                        >
-                          {urls.map((src, i) => (
-                            <div
-                              key={`${fig.id}-${i}`}
-                              className="border border-slate-200 bg-slate-50 rounded-xs p-1.5 flex items-center justify-center"
-                            >
-                              <ResilientImage
-                                src={src}
-                                alt={`Figura ${fig.number}`}
-                                className="max-h-72 w-auto object-contain"
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      <div
+                        className={`grid gap-3 ${
+                          urls.length === 1
+                            ? 'grid-cols-1'
+                            : urls.length === 2
+                              ? 'grid-cols-2'
+                              : 'grid-cols-3'
+                        }`}
+                      >
+                        {urls.map((src, i) => (
+                          <div
+                            key={`${fig.id}-${i}`}
+                            className="border border-slate-200 bg-slate-50 rounded-xs p-1.5 flex items-center justify-center"
+                          >
+                            <ResilientImage
+                              src={src}
+                              alt={`Figura ${fig.number}`}
+                              className="max-h-72 w-auto object-contain"
+                            />
+                          </div>
+                        ))}
+                      </div>
 
                       <p className="text-[11px] text-center text-slate-700">{fig.source}</p>
                     </figure>

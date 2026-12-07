@@ -8,7 +8,10 @@ import {
   computeLiveTrialTelemetry,
 } from './competitionSim';
 
-test('evaluateInspection aprova locomotiva com bitola 150 mm e dimensões dentro do regulamento', () => {
+test('evaluateInspection aprova locomotiva com bitola 150 mm e dimensões reais (250 × 200 × 180 mm) dentro do regulamento', () => {
+  assert.equal(DEFAULT_COMPETITION_INPUTS.inspection.widthMm, 200);
+  assert.equal(DEFAULT_COMPETITION_INPUTS.inspection.lengthMm, 250);
+  assert.equal(DEFAULT_COMPETITION_INPUTS.inspection.heightMm, 180);
   const res = evaluateInspection(DEFAULT_COMPETITION_INPUTS.inspection);
   assert.equal(res.passed, true);
   assert.equal(res.projectPenaltyPts, 0);

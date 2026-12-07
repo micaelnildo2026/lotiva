@@ -51,12 +51,48 @@ export interface DiagnosticItem {
 
 export const CAD_AND_PHOTO_ASSETS: MediaAsset[] = [
   {
+    id: 'carcaca-inicial-maior-cad',
+    title: 'Carcaça Inicial (Modelo Maior em CAD 3D)',
+    category: 'cad-chassi',
+    src: '/assets/aistudio/Screenshot_20261125-171100_df2a1150.png',
+    caption:
+      'Modelo inicial em CAD 3D com porte maior (comprimento alongado, duas janelas laterais amplas e rasgo superior). Serviu de base geométrica antes da redução de dimensões para viabilizar o custo de impressão 3D.',
+    highlights: [
+      'Versão maior em CAD com nariz aerodinâmico e cabina estendida.',
+      'Mantém abertura frontal/traseira e furos alinhados aos mancais de bitola 150 mm.',
+    ],
+  },
+  {
+    id: 'carcaca-reduzida-fatiamento',
+    title: 'Fatiamento 3D — Modelo Reduzido por Custo (Suportes em Árvore)',
+    category: 'cad-chassi',
+    src: '/assets/aistudio/IMG-20261125-WA0041_2__b642669b.jpg',
+    caption:
+      'Por questão de custo de filamento e tempo de impressão, o modelo da carcaça foi geometricamente reduzido e posicionado na vertical no fatiador com suportes em árvore (verde) otimizados para PETG.',
+    highlights: [
+      'Redução dimensional economizou filamento para viabilizar o custo final de R$ 77,60 em PETG Preto.',
+      'Orientação vertical com suportes em árvore preserva qualidade nas aberturas laterais e de eixo.',
+    ],
+  },
+  {
+    id: 'carcaca-reduzida-petg-preto',
+    title: 'Carcaça Reduzida Impressa em 3D PETG Preto (Creality Hi)',
+    category: 'cad-chassi',
+    src: '/assets/aistudio/IMG-20261201-WA0007_2__44ce4740.jpg',
+    caption:
+      'Carcaça compacta recém-impressa em PETG Preto sobre a mesa texturizada da impressora Creality Hi, trazendo a placa lateral em relevo "EXPRESSO DO SONO — By Emanuel Paes & Micael Nildo".',
+    highlights: [
+      'Impressão integral em PETG Preto (250 × 200 × 180 mm — Comprimento 250 mm, Largura 200 mm, Altura 180 mm) combinando resistência térmica ao motor e baixo custo.',
+      'Acabamento em peça única reduzida mantendo furação lateral dos eixos e vão interno do motor.',
+    ],
+  },
+  {
     id: 'carenagem-aero-3d',
-    title: 'Carenagem 3D Aerodinâmica — Trem-Bala / Avião',
+    title: 'Carenagem 3D Aerodinâmica — Conceito Inicial CAD',
     category: 'cad-chassi',
     src: '/assets/aistudio/IMG-20261125-WA0032_3e2c74c3.jpg',
     caption:
-      'Modelo CAD da carenagem monobloco impressa em 3D (estilo trem-bala/avião) com frente inclinada, janelas laterais onduladas de ventilação, rasgo superior de acesso ao driver BTS7960/ESP32 e recortes semicirculares inferiores para os eixos.',
+      'Vista isométrica complementar do modelo inicial CAD da carenagem monobloco (estilo trem-bala/avião) com frente inclinada, janelas laterais onduladas de ventilação e rasgo superior.',
     highlights: [
       'Perfil dianteiro aerodinâmico reduz arrasto e integra estética ferroviária moderna (Prova 4.1).',
       'Janelas laterais e rasgo superior dissipam calor do driver BTS7960 43A e facilitam inspeção.',
@@ -71,7 +107,7 @@ export const CAD_AND_PHOTO_ASSETS: MediaAsset[] = [
     caption:
       'Vista isométrica limpa do conjunto montado mostrando a carcaça aerodinâmica, o motor central em laranja com pinhão frontal, mancais internos e os dois conjuntos roda-eixo com coroas de transmissão.',
     highlights: [
-      'Carcaça externa de 350 × 220 × 200 mm com janelas laterais de ventilação e acesso.',
+      'Modelo real em PETG Preto de 250 × 200 × 180 mm (C×L×A), reduzido do CAD inicial (350 × 220 × 200 mm) mantendo janelas laterais de ventilação e acesso.',
       'Motor posicionado no berço central entre o eixo dianteiro e traseiro para equilíbrio de massa.',
       'Abertura frontal ampla permitindo visualização e inspeção rápida do pinhão e eixos.',
     ],
@@ -110,7 +146,7 @@ export const CAD_AND_PHOTO_ASSETS: MediaAsset[] = [
     caption:
       'Vista inferior inclinada destacando o alojamento cilíndrico do motor (destaque laranja) fixado na nervura central e as rodas com perfil de sulco côncavo R10.',
     highlights: [
-      'Perfil de roda com duplo flange (Ø 73,4 mm externo / Ø 69,91 mm pista) mantém centragem no trilho.',
+      'Perfil de roda com duplo flange (Ø 60,0 mm pista / Ø 63,5 mm externo) mantém centragem no trilho.',
       'Berço central isola o conjunto motor-planetária de torções do chassi.',
     ],
   },
@@ -199,6 +235,20 @@ export const CAD_AND_PHOTO_ASSETS: MediaAsset[] = [
       'Anel seletor com posição de furação direta garante acoplamento rígido sem patinagem de embreagem.',
     ],
   },
+  {
+    id: 'prototipo-real-montado',
+    title: 'Protótipo Real Montado — Carcaça PETG Preto "Expresso do Sono" & Rodas Ø 60 mm',
+    category: 'motor-real',
+    src: '/assets/aistudio/IMG_20261206_015956184_657a4bb8.jpg',
+    caption:
+      'Registro fotográfico real da locomotiva montada com carcaça compacta em PETG Preto ("Expresso do Sono", 250 × 200 × 180 mm — Comprimento 250 mm, Largura 200 mm, Altura 180 mm), motor interno posicionado no berço, engrenagens no eixo e 4 rodas metálicas de pista Ø 60 mm com porcas travantes.',
+    highlights: [
+      'Dimensões medidas do modelo real: Comprimento 250 mm × Largura 200 mm × Altura 180 mm (dentro do limite 360 × 220 × 330 mm).',
+      'Carcaça reduzida em PETG Preto impresso em 3D com grafismo lateral em relevo "EXPRESSO DO SONO".',
+      'Quatro rodas de Ø 60 mm acopladas aos eixos com porcas sextavadas travantes.',
+      'Conjunto motor ALOBRAX interno interligado às coroas dentadas do sistema de transmissão.',
+    ],
+  },
 ];
 
 export const PDF_DRAWINGS: PdfDrawing[] = [
@@ -209,9 +259,9 @@ export const PDF_DRAWINGS: PdfDrawing[] = [
     href: '/assets/aistudio/D-locomotiva_3624b41f.pdf',
     scaleNote: 'Unidades em milímetros (mm) · Projeção ortogonal + vista isométrica',
     dimensions: [
-      { label: 'Comprimento total', value: '350 mm' },
-      { label: 'Largura externa', value: '220 mm' },
-      { label: 'Altura total', value: '200 mm' },
+      { label: 'Comprimento (CAD inicial → Real)', value: '350 mm → 250 mm' },
+      { label: 'Largura (CAD inicial → Real)', value: '220 mm → 200 mm' },
+      { label: 'Altura (CAD inicial → Real)', value: '200 mm → 180 mm' },
       { label: 'Vão interno de chassi', value: '136 mm' },
     ],
   },
@@ -222,8 +272,8 @@ export const PDF_DRAWINGS: PdfDrawing[] = [
     href: '/assets/aistudio/D-roda-eixo_c01a7dbf.pdf',
     scaleNote: 'Unidades em milímetros (mm) · Cortes A-A e B-B',
     dimensions: [
-      { label: 'Ø externo da roda (flange)', value: '73,4 mm' },
-      { label: 'Ø da pista de rolamento', value: '69,91 mm (sulco R10)' },
+      { label: 'Ø externo da roda (flange)', value: '63,5 mm (ajuste sobre R10)' },
+      { label: 'Ø da pista de rolamento', value: '60,0 mm (4 rodas · projeto atualizado)' },
       { label: 'Largura da roda / cubo', value: '14,3 mm / Ø 23,6 mm' },
       { label: 'Distância entre rodas (bitola)', value: '150 mm (centro a centro · Regulamento)' },
     ],
@@ -307,15 +357,15 @@ export const BOM_ITEMS: BomItem[] = [
     id: 'bom-1',
     name: 'Carcaça Principal da Locomotiva',
     category: 'Estrutura & Mecânica',
-    specification: 'Dimensões 350 × 220 × 200 mm (D-locomotiva.pdf), PETG ou ABS 40% preenchimento',
+    specification: 'Modelo real: 250 × 200 × 180 mm (C×L×A, reduzida do CAD inicial 350 × 220 × 200 mm em D-locomotiva.pdf), PETG Preto',
     qty: '1 un.',
-    notes: 'Imprimir em mesa ≥ 350 mm ou dividir em duas metades com parafusos M4.',
+    notes: 'Impressa em peça única na mesa Creality Hi em PETG Preto (R$ 77,60).',
   },
   {
     id: 'bom-2',
     name: 'Rodas Ferroviárias com Sulco R10',
     category: 'Estrutura & Mecânica',
-    specification: 'Ø 73,4 mm externo / Ø 69,91 mm pista / furo Ø 17,6 mm (D-roda-eixo.pdf)',
+    specification: 'Ø 60,0 mm pista / Ø 63,5 mm flange / furo Ø 17,6 mm (4 rodas ajustadas)',
     qty: '4 un.',
     notes: 'Usinadas em alumínio/nylon ou impressas em PETG maciço com anel de borracha.',
   },
@@ -423,7 +473,7 @@ export const CONSTRUCTION_PHASES: ConstructionStep[] = [
     phase: 1,
     title: 'Fabricação da Carcaça e Caixa de Eletrônica',
     summary:
-      'Imprima a carcaça principal (350 × 220 × 200 mm) em PETG ou ABS e corte a caixa modular finger-joint em MDF 3 mm.',
+      'Imprima a carcaça do modelo real (250 × 200 × 180 mm — Comprimento 250 mm, Largura 200 mm, Altura 180 mm) em PETG Preto na Creality Hi.',
     checklist: [
       'Validar o vão interno de 136 mm e a altura dos dois blocos de mancal antes da remoção dos suportes.',
       'Rebaixar ou escarear os furos dos mancais para assentamento sem folga dos rolamentos Ø 13 mm.',
@@ -438,7 +488,7 @@ export const CONSTRUCTION_PHASES: ConstructionStep[] = [
     summary:
       'Prepare os dois conjuntos roda-eixo seguindo exatamente as cotas de D-roda-eixo.pdf.',
     checklist: [
-      'Conferir diâmetro de pista 69,91 mm (sulco R10) e flange 73,4 mm nas 4 rodas.',
+      'Conferir diâmetro de pista 60,0 mm (sulco R10) e flange 63,5 mm nas 4 rodas.',
       'Inserir as coroas dentadas nos assentos Ø 17,6 mm antes de prensar as rodas nas extremidades.',
       'Travar as coroas com parafusos prisioneiros M4 ou chaveta no eixo para suportar picos de até 100 N·m.',
     ],

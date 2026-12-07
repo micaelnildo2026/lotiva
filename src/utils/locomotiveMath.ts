@@ -93,7 +93,7 @@ export const DEFAULT_DRIVETRAIN_PARAMS: DrivetrainParams = {
   transferFrontDiameterMm: 40,
   motorCenterDistanceMm: 108,
   wheelbaseMm: 210,
-  wheelDiameterMm: 69.91,
+  wheelDiameterMm: 60,
   trackGaugeMm: 150,
   motorTorqueNm: 60, // limite inferior nominal de parafusadeira 60-100 N.m (com caixa planetaria)
   motorMaxRpm: 1500,
@@ -553,7 +553,7 @@ export function generateMarkdownReport(
   return `# Relatório Técnico Estruturado — Locomotiva T-12 (Regulamento Cavalos de Ferro 2026)
 
 ## 1. Sumário Executivo do Projeto
-Projeto eletromecânico de locomotiva em escala controlada remotamente via Bluetooth para o Desafio Cavalos de Ferro 2026 (UFSC Joinville — Bloco U), utilizando chassi híbrido em MDF com encaixes finger-joint e carenagem aerodinâmica em impressão 3D (350 × 220 × 200 mm, dentro do limite máximo de 360 × 220 × 330 mm), bitola oficial de ${params.trackGaugeMm} mm entre centros das rodas (pista Ø ${params.wheelDiameterMm.toFixed(2)} mm), engate traseiro a 108 mm e tração baseada em motor de parafusadeira sem fio ALOBRAX 12V com transmissão por correntes em 2 estágios (${params.motorPinionTeeth}T Ø ${d1} mm → ${params.axleSprocketTeeth}T Ø ${d2} mm; e transferência 4×4 ${ztRear}T Ø ${d3} mm → ${ztFront}T Ø ${d4} mm), driver Ponte H BTS7960 (43 A), microcontrolador DOIT ESP32 DevKit V1 (30 pinos) e controle PlayStation 4 (DualShock 4).
+Projeto eletromecânico de locomotiva em escala controlada remotamente via Bluetooth para o Desafio Cavalos de Ferro 2026 (UFSC Joinville — Bloco U), utilizando carenagem reduzida impressa em 3D PETG Preto (dimensões do modelo real: **250 × 200 × 180 mm** — Comprimento 250 mm × Largura 200 mm × Altura 180 mm, dentro do limite máximo de 360 × 220 × 330 mm), bitola oficial de ${params.trackGaugeMm} mm entre centros das rodas (pista Ø ${params.wheelDiameterMm.toFixed(2)} mm), engate traseiro a 108 mm e tração baseada em motor de parafusadeira sem fio ALOBRAX 12V com transmissão por correntes em 2 estágios (${params.motorPinionTeeth}T Ø ${d1} mm → ${params.axleSprocketTeeth}T Ø ${d2} mm; e transferência 4×4 ${ztRear}T Ø ${d3} mm → ${ztFront}T Ø ${d4} mm), driver Ponte H BTS7960 (43 A), microcontrolador DOIT ESP32 DevKit V1 (30 pinos) e controle PlayStation 4 (DualShock 4).
 
 ## 2. Diagrama de Blocos do Hardware (ESP32, BTS7960, Bateria)
 - **Bloco de Energia**: Bateria Li-Ion 12V 2,0 Ah embarcada (conforme Item 3.h, sem fonte externa) → Chave Geral 30A + Fusível 35A → Barramento 12V.
@@ -571,8 +571,8 @@ Projeto eletromecânico de locomotiva em escala controlada remotamente via Bluet
 ## 4. Metodologia de Montagem Mecânica e Elétrica
 ### 4.1 Montagem Mecânica e Escolha dos Materiais (MDF + Impressão 3D + Aço)
 1. **Chassi MDF Finger-Joint**: Fabricação da base rígida em MDF (corte a laser CO₂) com encaixes macho-fêmea para garantir paralelismo dos mancais, bitola exata de ${params.trackGaugeMm} mm e massa abaixo do teto de 8000 g.
-2. **Carenagem 3D Aerodinâmica (PETG/ABS)**: Impressão 3D estilo avião/trem-bala (354 × 216 × 184,1 mm) garantindo resistência térmica próximo ao BTS7960/motor, cobertura total sem partes soltas (Item 3.g) e nota máxima em Estética/Criatividade (Prova 4.1).
-3. **Rodados, Eixos e Engate Traseiro (D-roda-eixo.pdf)**: Eixos de aço 1045 (Ø 17,6 mm / pontas Ø 13 mm) com rodas perfil R10 (Ø 73,4 mm flange / Ø 69,91 mm pista) ajustadas rigorosamente para bitola oficial de ${params.trackGaugeMm} mm e engate traseiro posicionado a 108 mm (faixa 105–110 mm) para tração na Prova Helpers e Cabo de Guerra.
+2. **Carenagem 3D Compacta em PETG Preto (Modelo Real)**: Impressão 3D reduzida por questão de custo a partir do conceito CAD maior, alcançando dimensões reais de **250 × 200 × 180 mm** (Comprimento 250 mm, Largura 200 mm, Altura 180 mm) com resistência térmica próximo ao BTS7960/motor, cobertura total sem partes soltas (Item 3.g) e nota máxima em Estética/Criatividade (Prova 4.1).
+3. **Rodados, Eixos e Engate Traseiro (D-roda-eixo.pdf)**: Eixos de aço 1045 (Ø 17,6 mm / pontas Ø 13 mm) com 4 rodas perfil R10 ajustadas para diâmetro de pista de ${params.wheelDiameterMm.toFixed(1).replace('.0', '')} mm (flange Ø 63,5 mm) e bitola oficial de ${params.trackGaugeMm} mm, além de engate traseiro posicionado a 108 mm (faixa 105–110 mm) para tração na Prova Helpers e Cabo de Guerra.
 4. **Adaptação Motriz, Corrente 1 (${chainMetrics.chain1LengthCradleMm.toFixed(1)} mm) e Corrente 2 (${chainMetrics.chain2LengthMm.toFixed(1)} mm)**: Preservação da caixa planetária ALOBRAX com seletor travado em perfuração direta, alinhando a engrenagem motora ${params.motorPinionTeeth}T (Ø ${d1} mm) à receptora ${params.axleSprocketTeeth}T (Ø ${d2} mm) via Corrente 1 e transferindo tração ao eixo dianteiro (${ztRear}T Ø ${d3} mm → ${ztFront}T Ø ${d4} mm) pela Corrente 2 (folga 3–5 mm).
 
 ### 4.2 Montagem Elétrica

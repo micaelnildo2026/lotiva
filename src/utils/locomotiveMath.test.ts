@@ -44,13 +44,16 @@ test('DEFAULT_DRIVETRAIN_PARAMS aplica 13T (50mm) -> 18T (75mm) e transferência
     pwmDutyPercent: 100,
   });
 
+  // Diâmetro padrão das 4 rodas atualizado para 60 mm
+  assert.equal(DEFAULT_DRIVETRAIN_PARAMS.wheelDiameterMm, 60);
   // Estágio 1: 18 / 13 ≈ 1.3846
   assert.ok(Math.abs(perf.gearRatio - 18 / 13) < 1e-6);
   // 1500 / (18/13) = 1083.33 rpm atrás -> dianteira 10/11 = 984.85 rpm
   assert.ok(Math.abs(perf.wheelRpm - 1083.333) < 0.05);
   assert.ok(Math.abs(perf.frontWheelRpm - 984.848) < 0.05);
-  // Velocidade a 100% PWM ≈ 14.28 km/h
-  assert.ok(perf.linearSpeedKmh > 14.2 && perf.linearSpeedKmh < 14.35);
+  // Velocidade a 100% PWM com roda Ø 60 mm ≈ 12.25 km/h e força trativa teórica ≈ 2271 N
+  assert.ok(perf.linearSpeedKmh > 12.2 && perf.linearSpeedKmh < 12.3);
+  assert.ok(perf.tractiveForceN > 2265 && perf.tractiveForceN < 2275);
 
   // Comprimentos de corrente: L1 (C1=105 mm -> 407.8 mm, C1=108 mm -> 413.8 mm) e L2 (C2=210 mm -> 545.7 mm)
   assert.ok(Math.abs(chain.chain1LengthFlatMm - 407.84) < 0.15);
@@ -161,11 +164,11 @@ test('generateFirmwareCode injeta MAC, frequência PWM e timeout configurados', 
 
 import { DEFAULT_COMPETITION_INPUTS, simulateAllTrials } from './competitionSim';
 
-test('generateMarkdownReport inclui dimensões CAD e especificações ALOBRAX', () => {
+test('generateMarkdownReport inclui dimensões do modelo real e especificações ALOBRAX', () => {
   const md = generateMarkdownReport(DEFAULT_DRIVETRAIN_PARAMS);
-  assert.match(md, /350 × 220 × 200 mm/);
+  assert.match(md, /250 × 200 × 180 mm/);
   assert.match(md, /150 mm/);
-  assert.match(md, /69\.91 mm/);
+  assert.match(md, /60\.00 mm/);
   assert.match(md, /BTS7960B|BTS7960/);
   assert.match(md, /ALOBRAX/);
 

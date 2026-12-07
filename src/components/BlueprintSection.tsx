@@ -259,7 +259,7 @@ export function BlueprintSection({
             Vistas Ortográficas Cotadas (Base MDF + Carcaça Avião / Trem-Bala)
           </h2>
           <span className="text-xs font-mono text-slate-500">
-            Cotas em mm · Bitola 150 mm · Engate 108 mm · Pista R10 Ø 69,91 mm
+            Cotas em mm · Bitola 150 mm · Engate 108 mm · Pista R10 Ø 60,0 mm
           </span>
         </div>
 
@@ -299,8 +299,8 @@ export function BlueprintSection({
               {/* Motor ALOBRAX central */}
               <rect x="195" y="114" width="60" height="24" rx="4" fill="#ea580c" fillOpacity="0.7" stroke="#9a3412" />
               {/* Rodas R10 */}
-              <circle cx={225 - 105 * 1.05} cy={176 - 34.95 * 0.85} r={36.7 * 0.85} fill="#cbd5e1" fillOpacity="0.7" stroke="#0f172a" strokeWidth="1.5" />
-              <circle cx={225 + 105 * 1.05} cy={176 - 34.95 * 0.85} r={36.7 * 0.85} fill="#cbd5e1" fillOpacity="0.7" stroke="#0f172a" strokeWidth="1.5" />
+              <circle cx={225 - 105 * 1.05} cy={176 - 30 * 0.85} r={31.75 * 0.85} fill="#cbd5e1" fillOpacity="0.7" stroke="#0f172a" strokeWidth="1.5" />
+              <circle cx={225 + 105 * 1.05} cy={176 - 30 * 0.85} r={31.75 * 0.85} fill="#cbd5e1" fillOpacity="0.7" stroke="#0f172a" strokeWidth="1.5" />
               {/* Engate 108 mm */}
               <line x1="28" y1={176 - 108 * 0.85} x2="46" y2={176 - 108 * 0.85} stroke="#0f172a" strokeWidth="3" />
               <text x="225" y="198" textAnchor="middle" className="fill-blue-800 text-[10px] font-mono font-semibold">

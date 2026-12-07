@@ -34,14 +34,14 @@ const MATERIAL_JUSTIFICATIONS = [
     ruleFit: 'Itens 3.d–3.f (≤ 360×220×330 mm), 3.g & Prova 4.1 (Estética/Projeto)',
     colorHeader: 'bg-blue-50 border-blue-200 text-blue-950',
     whyChosen:
-      'Modelagem orgânica estilo Shinkansen / jato em 354 × 216 × 184,1 mm encapsula toda a fiação, driver e motor com apenas 4 parafusos M4 (sem peças soltas). O uso de PETG ou ABS evita amolecimento térmico próximo ao dissipador do BTS7960 e maximiza os critérios de Construção (P1) e Estética/Criatividade (P3) na Prova 4.1.',
+      'Modelagem reduzida em PETG Preto com dimensões reais de 250 × 200 × 180 mm (Comprimento 250 mm × Largura 200 mm × Altura 180 mm, bem dentro do limite de 360 × 220 × 330 mm) encapsula toda a fiação, driver e motor com segurança (sem peças soltas). O uso de PETG Preto garante resistência térmica próxima ao driver BTS7960 e maximiza os critérios de Construção (P1) e Estética/Criatividade (P3) na Prova 4.1.',
   },
   {
     component: 'Motor Parafusadeira ALOBRAX 12V (60–100 N·m · 1–1500 rpm)',
     ruleFit: 'Provas 4.2 Tração, 4.3 Elevação, 4.4 Aceleração & 4.5 Cabo de Guerra',
     colorHeader: 'bg-orange-50 border-orange-200 text-orange-950',
     whyChosen:
-      'A caixa planetária integrada entrega 60–100 N·m no mandril, multiplicados em 1,38:1 pela Corrente 1 (13T Ø 5 cm → 18T Ø 7,5 cm), gerando ~68,1 N·m no eixo (~1949 N teóricos no trilho). O motor sobra em torque nas cargas de 20 kg e entrega até ~14,3 km/h em Aceleração 4.4; travar o modo impacto protege dentes e correntes.',
+      'A caixa planetária integrada entrega 60–100 N·m no mandril, multiplicados em 1,38:1 pela Corrente 1 (13T Ø 5 cm → 18T Ø 7,5 cm), gerando ~68,1 N·m no eixo (~2271 N teóricos no trilho com rodas de Ø 60 mm). O motor sobra em torque nas cargas de 20 kg e entrega até ~12,3 km/h em Aceleração 4.4; travar o modo impacto protege dentes e correntes.',
   },
   {
     component: 'Bateria Li-Ion Embarcada 12V 2,0 Ah (24 Wh)',
@@ -62,7 +62,7 @@ const MATERIAL_JUSTIFICATIONS = [
     ruleFit: 'Item 3.b (Engate 105–110 mm) & Resistência ao Cabo de Guerra (4.5)',
     colorHeader: 'bg-emerald-50 border-emerald-200 text-emerald-950',
     whyChosen:
-      'O driver de 43 A suporta picos de partida sem desarmar termicamente. A transmissão por corrente #25 e eixos de aço 1045 (Ø 17,6 / 13 mm) com rodas perfil R10 garante transmissão positiva sem escorregamento. O engate traseiro a 108 mm em suporte metálico evita quebra por cisalhamento no Cabo de Guerra e na Tração.',
+      'O driver de 43 A suporta picos de partida sem desarmar termicamente. A transmissão por corrente #25 e eixos de aço 1045 (Ø 17,6 / 13 mm) com 4 rodas perfil R10 de Ø 60 mm garante transmissão positiva sem escorregamento. O engate traseiro a 108 mm em suporte metálico evita quebra por cisalhamento no Cabo de Guerra e na Tração.',
   },
 ];
 
@@ -94,7 +94,7 @@ export function RegulationReportBlocks({
       name: 'Inspeção Técnica Obrigatória',
       need: 'Bitola 150 mm · Engate 105–110 mm · Massa ≤ 8000 g · ≤ 220×360×330 mm · Bateria embarcada',
       howItWorks:
-        'Longarinas de MDF travam a bitola em 150 mm; carenagem 3D fecha todo o conjunto (354×216×184 mm) sem peças soltas.',
+        'Longarinas de MDF/estrutura travam a bitola em 150 mm; carenagem 3D em PETG Preto fecha todo o conjunto (modelo real 250 × 200 × 180 mm) sem peças soltas.',
       result: summary.inspection.passed ? 'APROVADA (0 penalidade)' : 'VERIFICAR PENDÊNCIA',
       pts: summary.inspection.generalPenaltyPts === 0 ? '0 desc.' : `-${summary.inspection.generalPenaltyPts} pts`,
       ok: summary.inspection.passed,

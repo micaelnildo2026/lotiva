@@ -44,16 +44,29 @@ test('buildUfscReportContent segue estrutura integral do Modelo UFSC sem textos 
   // 4 palavras-chave obrigatórias na Introdução
   assert.equal(content.keywords.length, 4);
 
-  // Todas as 13 figuras presentes (incluindo carenagem 3D, cálculos coloridos, animações e planta)
-  assert.equal(content.figures.length, 13);
-  assert.ok(content.figures[0].imageKeys.includes('carenagemAero'));
+  // Todas as 14 figuras presentes (incluindo carcaça inicial CAD, redução PETG Preto, protótipo físico, cálculos coloridos e animações)
+  assert.equal(content.figures.length, 14);
+  assert.ok(content.figures[0].imageKeys.includes('carenagemInicialCad'));
+  assert.ok(content.figures[1].imageKeys.includes('shellSlicerPetg'));
+  assert.ok(content.figures[1].imageKeys.includes('shellPrintedPetg'));
+  assert.ok(content.figures.some((f) => f.imageKeys.includes('prototypeReal')));
   assert.ok(content.figures.some((f) => f.imageKeys.includes('calcBoard1')));
   assert.ok(content.figures.some((f) => f.imageKeys.includes('calcBoard3')));
   assert.ok(content.figures.some((f) => f.imageKeys.includes('animHelpers')));
   assert.ok(content.figures.some((f) => f.imageKeys.includes('animTugOfWar')));
+  assert.ok(!content.figures.some((f) => f.imageKeys.includes('mdfBlueprint')));
 
-  // Especificações corretas das duas correntes e engrenagens 13T->18T / 10T->11T
+  // Sem nenhuma referência a Chassi em MDF no Google Docs; inclui narrativa da carcaça inicial -> redução PETG Preto
   const flatText = JSON.stringify(content);
+  assert.ok(!flatText.toLowerCase().includes('mdf'), 'Google Docs não deve conter referências a MDF');
+  assert.ok(flatText.includes('Carcaça inicial'));
+  assert.ok(flatText.includes('PETG Preto'));
+  assert.ok(flatText.includes('Expresso do Sono'));
+  assert.ok(flatText.includes('250 × 200 × 180 mm'));
+  assert.ok(flatText.includes('Comprimento 250 mm'));
+  assert.ok(flatText.includes('Largura 200 mm'));
+  assert.ok(flatText.includes('Altura 180 mm'));
+  assert.ok(flatText.includes('Ø 60 mm'));
   assert.ok(flatText.includes('413.8'));
   assert.ok(flatText.includes('545.7'));
   assert.ok(flatText.includes('108'));
@@ -86,7 +99,9 @@ test('createUfscDocxDocument gera arquivo OOXML ZIP válido pronto para Google D
 
   const doc = createUfscDocxDocument(content, {
     ufscLogo: tinyAsset,
-    carenagemAero: tinyAsset,
+    carenagemInicialCad: tinyAsset,
+    shellSlicerPetg: tinyAsset,
+    shellPrintedPetg: tinyAsset,
     calcBoard1: tinyAsset,
     animHelpers: tinyAsset,
   });

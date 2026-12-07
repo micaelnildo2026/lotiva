@@ -35,14 +35,52 @@ const MARGIN = 14;
 const CONTENT_W = PAGE_W - MARGIN * 2;
 const MAX_Y = 278;
 
-async function loadImageForPdf(src?: string): Promise<LoadedImageInfo | null> {
+async function loadImageForPdf(src?: string, maxW = 1100): Promise<LoadedImageInfo | null> {
   if (!src) return null;
+  try {
+    if (typeof createImageBitmap === 'function' && !src.startsWith('data:')) {
+      const resp = await fetch(src);
+      if (resp.ok) {
+        const blob = await resp.blob();
+        let bmp: ImageBitmap;
+        try {
+          bmp = await createImageBitmap(blob, {
+            resizeWidth: maxW,
+            resizeQuality: 'high',
+          });
+        } catch {
+          bmp = await createImageBitmap(blob);
+        }
+        const scale = bmp.width > maxW ? maxW / bmp.width : 1;
+        const w = Math.max(1, Math.round(bmp.width * scale));
+        const h = Math.max(1, Math.round(bmp.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(bmp, 0, 0, w, h);
+          bmp.close();
+          return {
+            dataUrl: canvas.toDataURL('image/jpeg', 0.86),
+            width: w,
+            height: h,
+          };
+        }
+        bmp.close();
+      }
+    }
+  } catch {
+    // Fallback para Image abaixo
+  }
+
   return new Promise((resolve) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
-        const maxW = 1400;
         const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
         const w = Math.max(1, Math.round(img.naturalWidth * scale));
         const h = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -161,7 +199,7 @@ export async function exportCompleteLocomotivePdf(
   const chainMetrics = calculateChainAndTransferMetrics(input.drivetrainParams);
   const { summary, barComparison, aeroMetrics, mdfParts } = manifest;
 
-  // Pré-carrega em paralelo as imagens do projeto + banner 60x90 + prancha laser SVG
+  // Pré-carrega imagens CAD + banner 60x90 + prancha laser SVG
   const [
     imgCadIso,
     imgCadChain,
@@ -169,8 +207,6 @@ export async function exportCompleteLocomotivePdf(
     imgCadRear,
     imgCadBox,
     imgCadShell,
-    imgMotorLabel,
-    imgMotorKit,
     imgMechCutaway,
     imgMechCloseup,
     bannerDataUrl,
@@ -182,13 +218,17 @@ export async function exportCompleteLocomotivePdf(
     loadImageForPdf('/assets/aistudio/Screenshot_20261123-131951_aead3e1b.png'),
     loadImageForPdf('/assets/aistudio/Screenshot_20261123-131814_2c8688c7.png'),
     loadImageForPdf('/assets/aistudio/Screenshot_20261124-174743_ebaa58b6.png'),
-    loadImageForPdf('/assets/aistudio/IMG_20261125_122357217_afc1e6d3.jpg'),
-    loadImageForPdf('/assets/aistudio/IMG_20261125_122524076_4196c67b.jpg'),
     loadImageForPdf(input.mechanismImages?.cutawaySrc),
     loadImageForPdf(input.mechanismImages?.closeupSrc),
     renderBannerToDataUrl(input.bannerMeta, input.compInputs, summary),
     svgStringToPngForPdf(generateMdfLaserSvg(input.blueprintConfig), 1400, 1150),
   ]);
+  const imgShellInitialCad = await loadImageForPdf('/assets/aistudio/Screenshot_20261125-171100_df2a1150.png', 900);
+  const imgShellSlicerPetg = await loadImageForPdf('/assets/aistudio/IMG-20261125-WA0041_2__b642669b.jpg', 900);
+  const imgShellPrintedPetg = await loadImageForPdf('/assets/aistudio/IMG-20261201-WA0007_2__44ce4740.jpg', 900);
+  const imgMotorLabel = await loadImageForPdf('/assets/aistudio/IMG_20261125_122357217_afc1e6d3.jpg', 900);
+  const imgMotorKit = await loadImageForPdf('/assets/aistudio/IMG_20261125_122524076_4196c67b.jpg', 900);
+  const imgPrototypeReal = await loadImageForPdf('/assets/aistudio/IMG_20261206_015956184_657a4bb8.jpg', 900);
 
   const doc = new jsPDF({
     orientation: 'portrait',
@@ -389,15 +429,21 @@ export async function exportCompleteLocomotivePdf(
 
   drawSectionHeading('1. Sumário Executivo do Projeto');
   drawParagraph(
-    `Este documento consolida o relatório técnico estruturado e todas as pranchas da Locomotiva T-12 para o Desafio Cavalos de Ferro 2026 (UFSC Joinville — Hall do Bloco U). O protótipo combina base estrutural em MDF com encaixes finger-joint (${input.blueprintConfig.mdfThicknessMm} mm), carenagem aerodinâmica estilo avião/trem-bala em impressão 3D PETG/ABS (354 × 216 × 184,1 mm <= limite de 360 × 220 × 330 mm), bitola oficial de ${input.compInputs.inspection.trackGaugeMm} mm entre centros das rodas (pista R10 Ø 69,91 mm), engate traseiro rígido a ${input.compInputs.inspection.couplerHeightMm} mm, motor ALOBRAX 12V (60–100 N·m) com transmissão em 2 estágios (${input.drivetrainParams.motorPinionTeeth}T Ø ${input.drivetrainParams.motorGearDiameterMm ?? 50} mm -> ${input.drivetrainParams.axleSprocketTeeth}T Ø ${input.drivetrainParams.axleGearDiameterMm ?? 75} mm via Corrente 1 = ${chainMetrics.chain1LengthFlatMm.toFixed(1)}–${chainMetrics.chain1LengthCradleMm.toFixed(1)} mm; transferência 4x4 ${input.drivetrainParams.transferRearTeeth ?? 10}T -> ${input.drivetrainParams.transferFrontTeeth ?? 11}T Ø ${input.drivetrainParams.transferRearDiameterMm ?? 40} mm via Corrente 2 = ${chainMetrics.chain2LengthMm.toFixed(1)} mm), ponte H BTS7960 43A e controle Bluetooth via DOIT ESP32 (30 pinos) + DualShock 4.`,
+    `Este documento consolida o relatório técnico estruturado e todas as pranchas da Locomotiva T-12 para o Desafio Cavalos de Ferro 2026 (UFSC Joinville — Hall do Bloco U). O protótipo adota carcaça reduzida por custo impressa em 3D PETG Preto com dimensões reais de ${input.compInputs.inspection.lengthMm.toFixed(0)} × ${input.compInputs.inspection.widthMm.toFixed(0)} × ${input.compInputs.inspection.heightMm.toFixed(0)} mm (Comprimento ${input.compInputs.inspection.lengthMm.toFixed(0)} mm × Largura ${input.compInputs.inspection.widthMm.toFixed(0)} mm × Altura ${input.compInputs.inspection.heightMm.toFixed(0)} mm <= limite de 360 × 220 × 330 mm), bitola oficial de ${input.compInputs.inspection.trackGaugeMm} mm entre centros das rodas (4 rodas de pista R10 Ø ${input.drivetrainParams.wheelDiameterMm.toFixed(1).replace('.0', '')} mm), engate traseiro rígido a ${input.compInputs.inspection.couplerHeightMm} mm, motor ALOBRAX 12V (60–100 N·m) com transmissão em 2 estágios (${input.drivetrainParams.motorPinionTeeth}T Ø ${input.drivetrainParams.motorGearDiameterMm ?? 50} mm -> ${input.drivetrainParams.axleSprocketTeeth}T Ø ${input.drivetrainParams.axleGearDiameterMm ?? 75} mm via Corrente 1 = ${chainMetrics.chain1LengthFlatMm.toFixed(1)}–${chainMetrics.chain1LengthCradleMm.toFixed(1)} mm; transferência 4x4 ${input.drivetrainParams.transferRearTeeth ?? 10}T -> ${input.drivetrainParams.transferFrontTeeth ?? 11}T Ø ${input.drivetrainParams.transferRearDiameterMm ?? 40} mm via Corrente 2 = ${chainMetrics.chain2LengthMm.toFixed(1)} mm), ponte H BTS7960 43A e controle Bluetooth via DOIT ESP32 (30 pinos) + DualShock 4.`,
   );
 
-  // Galeria inicial: CAD Isométrico + Fotos Reais ALOBRAX
-  const imgBoxW = (CONTENT_W - 6) / 3;
-  drawFittedImage(doc, imgCadIso, MARGIN, y, imgBoxW, 38, 'Fig. 01 CAD Completo (350×220×200 mm)');
-  drawFittedImage(doc, imgMotorLabel, MARGIN + imgBoxW + 3, y, imgBoxW, 38, 'Fig. 02 Etiqueta Motor ALOBRAX 60–100 N·m');
-  drawFittedImage(doc, imgMotorKit, MARGIN + (imgBoxW + 3) * 2, y, imgBoxW, 38, 'Fig. 03 Kit 12VF Bateria Li-Ion 2,0 Ah');
-  y += 43;
+  // Galeria inicial: Carcaça Inicial 3D -> Reduzida PETG Preto + Protótipo Real + Fotos ALOBRAX
+  const imgBoxW = (CONTENT_W - 9) / 4;
+  drawFittedImage(doc, imgShellInitialCad, MARGIN, y, imgBoxW, 31, 'Fig. 01 Carcaça Inicial 3D');
+  drawFittedImage(doc, imgShellSlicerPetg, MARGIN + imgBoxW + 3, y, imgBoxW, 31, 'Fig. 02 Reduzida Fatiador');
+  drawFittedImage(doc, imgShellPrintedPetg, MARGIN + (imgBoxW + 3) * 2, y, imgBoxW, 31, 'Fig. 03 PETG Preto (R$77,60)');
+  drawFittedImage(doc, imgPrototypeReal, MARGIN + (imgBoxW + 3) * 3, y, imgBoxW, 31, 'Fig. 04 Protótipo Montado');
+  y += 33.5;
+  const imgRow2W = (CONTENT_W - 6) / 3;
+  drawFittedImage(doc, imgCadIso, MARGIN, y, imgRow2W, 28, 'Fig. 05 CAD Montagem Geral');
+  drawFittedImage(doc, imgMotorLabel, MARGIN + imgRow2W + 3, y, imgRow2W, 28, 'Fig. 06 Etiqueta ALOBRAX');
+  drawFittedImage(doc, imgMotorKit, MARGIN + (imgRow2W + 3) * 2, y, imgRow2W, 28, 'Fig. 07 Kit 12VF 2,0 Ah');
+  y += 32;
 
   drawSectionHeading('2. Tabela de Especificações Técnicas (Motor, Bateria e Potência)');
   drawTable(
@@ -592,7 +638,7 @@ export async function exportCompleteLocomotivePdf(
     [32, 42, CONTENT_W - 74],
     [
       ['Mecânica', '1. Chassi & Carcaça', 'Imprimir carenagem monobloco/Aero-Trem (PETG/ABS) e cortar base/caixa finger-joint em MDF com encaixes rígidos.'],
-      ['Mecânica', '2. Rodados (150 mm)', 'Montar coroas nos assentos Ø 17,6 mm e prensar 4 rodas (Ø 73,4/69,91 mm) rigorosamente em bitola 150 mm, pontas Ø 13 mm.'],
+      ['Mecânica', '2. Rodados (150 mm)', 'Montar coroas nos assentos Ø 17,6 mm e prensar 4 rodas (pista Ø 60,0 / flange Ø 63,5 mm) rigorosamente em bitola 150 mm, pontas Ø 13 mm.'],
       ['Mecânica', '3. Adaptação ALOBRAX', 'Remover gatilho original preservando caixa planetária; soldar cabos 12 AWG direto no motor e travar anel sem impacto.'],
       ['Mecânica', '4. Corrente #25 & Engate', 'Alinhar pinhão ao eixo traseiro (folga 3–5 mm) e instalar engate traseiro metálico a 108 mm para Prova Helpers e Cabo de Guerra.'],
       ['Elétrica', '1. Potência 12V', 'Bateria 12V 2,0 Ah -> Chave Geral 30A -> Fusível 35A -> BTS7960 B+/B- e motor em M+/M- usando silicone 12 AWG.'],
@@ -613,7 +659,7 @@ export async function exportCompleteLocomotivePdf(
     [48, 38, CONTENT_W - 86],
     [
       ['Chassi MDF Finger-Joint (Laser CO2)', '3.a Bitola 150 mm, 3.c Massa <= 8kg', 'Corte ±0,15 mm garante paralelismo absoluto dos mancais em 150 mm, baixo peso estrutural (~450g) liberando orçamento para lastro metálico.'],
-      ['Carenagem 3D PETG / ABS (Aero-Trem)', '3.d–3.g Envelope & Prova 4.1', 'Fuselagem estilo avião/trem-bala (354×216×184 mm) protege fiação sem peças soltas, resiste ao calor do BTS7960 e maximiza Estética/Construção.'],
+      ['Carenagem 3D PETG Preto (Modelo Real)', '3.d–3.g Envelope & Prova 4.1', 'Versão compactada por custo (250×200×180 mm: Comp. 250 mm, Larg. 200 mm, Alt. 180 mm) protege fiação sem peças soltas e resiste ao calor do BTS7960.'],
       ['Motor ALOBRAX 12V (60–100 N·m)', 'Provas 4.2, 4.3, 4.4 e 4.5', `Redução planetária + Estágio 1 (${input.drivetrainParams.motorPinionTeeth}T:${input.drivetrainParams.axleSprocketTeeth}T = ${perf.gearRatio.toFixed(2)}:1) gera ${perf.tractiveForceN.toFixed(0)} N teóricos na roda, com reserva ampla para +20 kg, rampas e 4×4.`],
       ['Bateria Li-Ion 12V 2,0Ah Embarcada', 'Item 3.h (Sem tomada externa)', 'Total autonomia embarcada na baia traseira (centro de gravidade baixo), suportando picos de partida da Ponte H e Buck 5V.'],
       ['ESP32 DOIT 30P + DualShock 4 (PS4)', 'Controle de Patinação (4.2 / 4.4)', 'Gatilhos analógicos R2/L2 permitem dosagem fina de PWM 20 kHz com slew-rate evitando patinagem na arrancada, com failsafe < 350 ms.'],
@@ -899,8 +945,8 @@ export async function exportCompleteLocomotivePdf(
       ['02', 'Engrenagens (Est. 1 & 4x4)', `${input.drivetrainParams.motorPinionTeeth}T(Ø5cm)->${input.drivetrainParams.axleSprocketTeeth}T(Ø7,5cm) · ${input.drivetrainParams.transferRearTeeth ?? 10}T->${input.drivetrainParams.transferFrontTeeth ?? 11}T`, `Redução primária ${perf.gearRatio.toFixed(2)}:1 no eixo traseiro + transferência 4x4 (Ø 4 cm).`],
       ['03', 'Correntes 1 e 2 (#25)', `L1=${chainMetrics.chain1LengthFlatMm.toFixed(1)}–${chainMetrics.chain1LengthCradleMm.toFixed(1)}mm | L2=${chainMetrics.chain2LengthMm.toFixed(1)}mm`, 'C1 conecta motor ao eixo traseiro; C2 transfere tração 4x4 ao eixo dianteiro.'],
       ['04', 'Eixos Aço 1045 + Mancais', 'Ø 17,6 mm / pontas Ø 13 mm', 'Apoiados em rolamentos 6001ZZ com entre-eixos de 210 mm.'],
-      ['05', 'Rodas Perfil R10', 'Flange Ø 73,4 · Pista Ø 69,91', `Centradas exatamente em bitola ${input.compInputs.inspection.trackGaugeMm} mm no trilho oficial UFSC.`],
-      ['06', 'Carcaça Impressão 3D', 'PETG / ABS · 354×216×184 mm', 'Encapsula eletrônica e trem de força com 4 parafusos M4 sem peças soltas.'],
+      ['05', 'Rodas Perfil R10', `Pista Ø ${input.drivetrainParams.wheelDiameterMm.toFixed(1).replace('.0', '')} · Flange Ø 63,5`, `4 rodas centradas exatamente em bitola ${input.compInputs.inspection.trackGaugeMm} mm no trilho oficial UFSC.`],
+      ['06', 'Carcaça Impressão 3D', 'PETG Preto · 250×200×180 mm', 'Modelo real compacto (Comp. 250 · Larg. 200 · Alt. 180 mm) encapsulando eletrônica e transmissão.'],
     ],
     '10. Mecanismo 3D',
   );

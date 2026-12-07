@@ -23,7 +23,6 @@ import {
   buildRegulationBarComparison,
   simulateAllTrials,
 } from './competitionSim';
-import { generateMdfLaserSvg } from './locomotiveBlueprint';
 import { CompletePdfExportInput } from './pdfExportManifest';
 import { PINOUT_CONNECTIONS } from '../data/locomotiveData';
 import {
@@ -31,7 +30,6 @@ import {
   loadImagePngAsset,
   renderColoredCalculationsPngs,
   renderTrialAnimationSequencesPngs,
-  svgMarkupToPngAsset,
 } from './reportVisualSnapshots';
 
 export interface StudentMember {
@@ -66,7 +64,7 @@ export const DEFAULT_PROJECT_COSTS: ProjectCostItem[] = [
     description: 'Impressão 3D da carcaça em PETG preto',
     category: 'Estrutura / Carenagem',
     quantity: '1 un.',
-    note: 'Carcaça aerodinâmica trem-bala',
+    note: 'Modelo reduzido por custo ("Expresso do Sono")',
     paidAmountBrl: 77.6,
   },
   {
@@ -120,7 +118,7 @@ export const DEFAULT_PROJECT_COSTS: ProjectCostItem[] = [
   },
   {
     id: 'cost-wheels',
-    description: '4 Rodas Ferroviárias (perfil R10, bitola 150 mm)',
+    description: '4 Rodas Ferroviárias (Ø 60 mm, perfil R10, bitola 150 mm)',
     category: 'Rodados',
     quantity: '4 un.',
     note: 'A definir (usinagem / oficina UFSC)',
@@ -212,14 +210,16 @@ export interface UfscReportStructure {
 
 export interface DocxResolvedImages {
   ufscLogo?: PngVisualAsset | null;
-  carenagemAero?: PngVisualAsset | null;
+  carenagemInicialCad?: PngVisualAsset | null;
+  shellSlicerPetg?: PngVisualAsset | null;
+  shellPrintedPetg?: PngVisualAsset | null;
   cadIso?: PngVisualAsset | null;
   cadChain?: PngVisualAsset | null;
   cadBottom?: PngVisualAsset | null;
-  cadBox?: PngVisualAsset | null;
   cadShellTop?: PngVisualAsset | null;
   motorLabel?: PngVisualAsset | null;
   motorKit?: PngVisualAsset | null;
+  prototypeReal?: PngVisualAsset | null;
   mechCutaway?: PngVisualAsset | null;
   mechCloseup?: PngVisualAsset | null;
   calcBoard1?: PngVisualAsset | null;
@@ -229,7 +229,6 @@ export interface DocxResolvedImages {
   animElevation?: PngVisualAsset | null;
   animAcceleration?: PngVisualAsset | null;
   animTugOfWar?: PngVisualAsset | null;
-  mdfBlueprint?: PngVisualAsset | null;
 }
 
 export function sortMembersAlphabetically(members: StudentMember[]): StudentMember[] {
@@ -278,7 +277,7 @@ export function buildUfscReportContent(
 
   const introParagraphs = [
     `Este relatório técnico apresenta o projeto eletromecânico, a seleção de materiais, os cálculos de engenharia, os testes simulados e os resultados operacionais da Locomotiva Elétrica T-12, desenvolvida para o Desafio Cavalos de Ferro 2026 da Universidade Federal de Santa Catarina (UFSC), Campus de Joinville (Hall do Bloco U).`,
-    `O protótipo foi dimensionado integralmente segundo as restrições do Regulamento Oficial 2026: bitola oficial de ${input.drivetrainParams.trackGaugeMm.toFixed(1)} mm entre centros das rodas, massa máxima abaixo de 8,000 kg (estimada em ${massKg.toFixed(3)} kg), dimensões externas contidas no envelope máximo de 360 × 220 × 330 mm, alimentação exclusiva por bateria embarcada (Li-Ion 12 V; 2,0 Ah) e altura do engate traseiro posicionada a ${input.compInputs.inspection.couplerHeightMm} mm do nível inferior das rodas (faixa regulamentar de 105 mm a 110 mm).`,
+    `O protótipo foi dimensionado integralmente segundo as restrições do Regulamento Oficial 2026: bitola oficial de ${input.drivetrainParams.trackGaugeMm.toFixed(1)} mm entre centros das rodas, massa máxima abaixo de 8,000 kg (estimada em ${massKg.toFixed(3)} kg), dimensões externas reais medidas de ${input.compInputs.inspection.lengthMm.toFixed(0)} × ${input.compInputs.inspection.widthMm.toFixed(0)} × ${input.compInputs.inspection.heightMm.toFixed(0)} mm (Comprimento ${input.compInputs.inspection.lengthMm.toFixed(0)} mm × Largura ${input.compInputs.inspection.widthMm.toFixed(0)} mm × Altura ${input.compInputs.inspection.heightMm.toFixed(0)} mm, bem abaixo do limite máximo de 360 × 220 × 330 mm), alimentação exclusiva por bateria embarcada (Li-Ion 12 V; 2,0 Ah) e altura do engate traseiro posicionada a ${input.compInputs.inspection.couplerHeightMm} mm do nível inferior das rodas (faixa regulamentar de 105 mm a 110 mm).`,
   ];
 
   const materialsParagraphs = [
@@ -286,11 +285,11 @@ export function buildUfscReportContent(
   ];
 
   const materialsBullets = [
-    'Chassi e caixa eletrônica auxiliar em MDF de 3 mm cortado a laser (CO₂) com encaixes macho-fêmea (finger-joint) e travessa longitudinal central para berço do motor.',
-    'Carenagem aerodinâmica externa estilo trem-bala/avião fabricada por Impressão 3D (PETG/ABS, preenchimento 40%) com janelas laterais e rasgo superior para ventilação do driver e passagem dos eixos.',
+    'Carcaça inicial em CAD 3D (modelo maior original): fuselagem monobloco aerodinâmica estilo trem-bala/avião projetada com cabine alongada, janelas laterais duplas, rasgo superior de ventilação e alojamento para mancais e transmissão interna.',
+    'Carcaça reduzida em Impressão 3D PETG Preto (otimização de custo — modelo real 250 × 200 × 180 mm): por questão de custo de filamento e tempo de fabricação, o modelo 3D da carcaça foi geometricamente diminuído no fatiamento (com suportes em árvore) e impresso em PETG Preto na impressora Creality Hi (custo final de R$ 77,60, identificação lateral em relevo "EXPRESSO DO SONO"), resultando nas dimensões reais de 250 mm de comprimento × 200 mm de largura × 180 mm de altura e preservando a rigidez estrutural e o encapsulamento completo do conjunto sem peças soltas.',
     'Unidade motriz ALOBRAX 12 V (parafusadeira com redução planetária integrada, torque nominal de 60–100 N·m e rotação de 1–1500 rpm, travada em perfuração direta sem impacto) e bateria Li-Ion 12 V 2,0 Ah (24,0 Wh).',
     `Sistema de transmissão por correntes passo #25: Estágio 1 com engrenagem motora ${input.drivetrainParams.motorPinionTeeth} dentes (Ø ${d1} mm) e coroa receptora traseira ${input.drivetrainParams.axleSprocketTeeth} dentes (Ø ${d2} mm), interligadas pela Corrente 1 (${chain.chain1LengthFlatMm.toFixed(1)} mm em C₁=105 mm a ${chain.chain1LengthCradleMm.toFixed(1)} mm em C₁=${chain.chain1CenterMm} mm); Estágio 2 de transferência 4×4 com engrenagem traseira ${ztRear} dentes (Ø ${d3} mm) e dianteira ${ztFront} dentes (Ø ${d4} mm), interligadas pela Corrente 2 (${chain.chain2LengthMm.toFixed(1)} mm em entre-eixos C₂=${chain.chain2CenterMm} mm).`,
-    `Dois eixos escalonados em aço SAE 1045 (assentos Ø 17,6 mm e pontas Ø 13 mm apoiadas em quatro rolamentos série 6001/6201), quatro rodas ferroviárias perfil R10 (Ø 69,91 mm pista / Ø 73,4 mm flange) ajustadas à bitola de ${input.drivetrainParams.trackGaugeMm} mm e engate traseiro rígido instalado a ${input.compInputs.inspection.couplerHeightMm} mm do solo.`,
+    `Dois eixos escalonados em aço SAE 1045 (assentos Ø 17,6 mm e pontas Ø 13 mm apoiadas nos alojamentos da estrutura), quatro rodas ferroviárias perfil R10 de Ø ${input.drivetrainParams.wheelDiameterMm.toFixed(1).replace('.0', '')} mm de pista (flange Ø 63,5 mm) ajustadas à bitola de ${input.drivetrainParams.trackGaugeMm} mm com porcas travantes e engate traseiro rígido instalado a ${input.compInputs.inspection.couplerHeightMm} mm do solo.`,
     'Eletrônica embarcada e controle remoto: módulo DOIT ESP32 DevKit V1 (30 pinos), ponte H BTS7960B (43 A), conversor Buck DC-DC (12 V → 5,00 V / 3 A) com capacitor eletrolítico de 470 µF anti-brownout, chave geral 30 A, fusível automotivo 35 A, cabos de silicone 12 AWG e controle PlayStation 4 (DualShock 4) pareado via Bluetooth Clássico.',
   ];
 
@@ -385,16 +384,16 @@ export function buildUfscReportContent(
   const materialsRationaleQuadroRows: string[][] = [
     ['Material / Componente', 'Justificativa Técnica e Atendimento ao Regulamento 2026'],
     [
-      'Chassi MDF 3 mm (Finger-Joint a Laser)',
-      `Baixa massa específica (~720 kg/m³), alta planicidade e precisão de corte (±0,15 mm) que garante o alinhamento dos mancais na bitola exata de ${input.drivetrainParams.trackGaugeMm} mm sem ultrapassar o teto de 8,000 kg (Item 3.c).`,
+      'Carcaça Inicial em CAD 3D (Modelo Maior)',
+      'Estabeleceu a geometria aerodinâmica base estilo trem-bala/avião com ampla folga interna e janelas laterais, servindo de referência dimensional dentro do envelope regulamentar (360 × 220 × 330 mm) e para o alinhamento da bitola de 150 mm.',
     ],
     [
-      'Carenagem em Impressão 3D (PETG / ABS)',
-      'Permite geometria aerodinâmica estilo trem-bala/avião com janelas laterais e rasgo superior para arrefecimento do BTS7960, ausência de peças soltas (Item 3.g) e acabamento competitivo para a Prova 4.1 (Projeto).',
+      'Carcaça Reduzida em Impressão 3D PETG Preto (Otimização de Custo)',
+      'Por questão de custo de impressão 3D e consumo de filamento, o modelo inicial foi redimensionado para o modelo real compacto de 250 × 200 × 180 mm (Comprimento 250 mm, Largura 200 mm, Altura 180 mm), fatiado com suportes em árvore e impresso em PETG Preto (R$ 77,60), garantindo resistência térmica próxima ao BTS7960, ausência de peças soltas (Item 3.g) e acabamento competitivo para a Prova 4.1.',
     ],
     [
       'Eixos em Aço SAE 1045 + Rodas R10',
-      'Elevada rigidez à torção e flexão para suportar o torque multiplicado e evitar desalinhamento axial das coroas; perfil R10 (Ø 69,91 mm pista / Ø 73,4 mm flange) com banda de atrito maximiza μ nos trilhos.',
+      'Elevada rigidez à torção e flexão para suportar o torque multiplicado e evitar desalinhamento axial das coroas; 4 rodas perfil R10 (Ø 60,0 mm pista / Ø 63,5 mm flange) com banda de atrito maximizam μ nos trilhos.',
     ],
     [
       'Engate Traseiro a 108 mm do Solo',
@@ -415,99 +414,106 @@ export function buildUfscReportContent(
     {
       id: 'fig-1',
       number: 1,
-      caption: 'Modelo CAD da carenagem aerodinâmica trem-bala/avião em Impressão 3D com janelas laterais, rasgo superior de arrefecimento e recortes dos eixos.',
+      caption: 'Carcaça inicial em CAD 3D (modelo maior original): vista isométrica do conceito aerodinâmico completo com janelas laterais e abertura superior antes da redução dimensional.',
       source: 'Fonte: Elaborado pelos autores (2026).',
-      imageKeys: ['carenagemAero'],
+      imageKeys: ['carenagemInicialCad'],
     },
     {
       id: 'fig-2',
       number: 2,
-      caption: 'Montagem CAD isométrica completa da Locomotiva T-12 e detalhe da transmissão primária por corrente de rolos.',
+      caption: 'Redução da carcaça por questão de custo para impressão 3D em PETG Preto: (esquerda) fatiamento vertical com suportes em árvore do modelo diminuído; (direita) carcaça final impressa em PETG Preto na Creality Hi com dimensões reais de 250 × 200 × 180 mm ("EXPRESSO DO SONO", custo R$ 77,60).',
       source: 'Fonte: Elaborado pelos autores (2026).',
-      imageKeys: ['cadIso', 'cadChain'],
+      imageKeys: ['shellSlicerPetg', 'shellPrintedPetg'],
     },
     {
       id: 'fig-3',
       number: 3,
-      caption: 'Vista inferior dos eixos e coroas 4×4, gabinete modular finger-joint em MDF e vista superior da carenagem.',
+      caption: 'Montagem CAD isométrica da Locomotiva T-12 e detalhe da transmissão primária por corrente de rolos.',
       source: 'Fonte: Elaborado pelos autores (2026).',
-      imageKeys: ['cadBottom', 'cadBox', 'cadShellTop'],
+      imageKeys: ['cadIso', 'cadChain'],
     },
     {
       id: 'fig-4',
       number: 4,
+      caption: 'Vista inferior do conjunto de eixos e coroas 4×4 e vista isométrica estrutural da carenagem.',
+      source: 'Fonte: Elaborado pelos autores (2026).',
+      imageKeys: ['cadBottom', 'cadShellTop'],
+    },
+    {
+      id: 'fig-5',
+      number: 5,
       caption: 'Registro fotográfico real da unidade motriz ALOBRAX (60–100 N·m, 1–1500 rpm) e bateria Li-Ion 12 V 2,0 Ah.',
       source: 'Fonte: Elaborado pelos autores (2026).',
       imageKeys: ['motorLabel', 'motorKit'],
     },
     {
-      id: 'fig-5',
-      number: 5,
+      id: 'fig-6',
+      number: 6,
+      caption: 'Registro fotográfico real do protótipo montado em bancada (Comprimento 250 mm × Largura 200 mm × Altura 180 mm): carcaça compacta impressa em 3D PETG Preto ("Expresso do Sono"), motor acoplado às engrenagens/coroas e 4 rodas metálicas de pista Ø 60 mm com buchas centralizadoras e porcas travantes.',
+      source: 'Fonte: Elaborado pelos autores (2026).',
+      imageKeys: ['prototypeReal'],
+    },
+    {
+      id: 'fig-7',
+      number: 7,
       caption: 'Representação realista em corte 3D da locomotiva impressa e detalhe mecânico do conjunto motor, eixo, engrenagens, corrente e rodas.',
       source: 'Fonte: Elaborado pelos autores (2026).',
       imageKeys: ['mechCutaway', 'mechCloseup'],
     },
     {
-      id: 'fig-6',
-      number: 6,
-      caption: 'Cálculos visuais coloridos (Parte 1): relação de transmissão 13T:18T, velocidade linear no trilho e torque multiplicado no eixo com legenda por letra.',
+      id: 'fig-8',
+      number: 8,
+      caption: 'Cálculos visuais coloridos (Parte 1): relação de transmissão 13T:18T, velocidade linear no trilho (roda Ø 60 mm) e torque multiplicado no eixo com legenda por letra.',
       source: 'Fonte: Elaborado pelos autores (2026).',
       imageKeys: ['calcBoard1'],
     },
     {
-      id: 'fig-7',
-      number: 7,
+      id: 'fig-9',
+      number: 9,
       caption: 'Cálculos visuais coloridos (Parte 2): força do motor versus aderência roda-trilho, equilíbrio em rampa e corrente elétrica/autonomia no BTS7960.',
       source: 'Fonte: Elaborado pelos autores (2026).',
       imageKeys: ['calcBoard2'],
     },
     {
-      id: 'fig-8',
-      number: 8,
+      id: 'fig-10',
+      number: 10,
       caption: `Cálculos dos comprimentos das Correntes 1 (${chain.chain1LengthCradleMm.toFixed(1)} mm) e 2 (${chain.chain2LengthMm.toFixed(1)} mm) e gráfico comparativo frente aos limites mínimos do Regulamento 2026.`,
       source: 'Fonte: Elaborado pelos autores (2026).',
       imageKeys: ['calcBoard3'],
     },
     {
-      id: 'fig-9',
-      number: 9,
+      id: 'fig-11',
+      number: 11,
       caption: `Sequência animada da Prova 4.2 – Tração "Helpers" (engate traseiro a ${input.compInputs.inspection.couplerHeightMm} mm, carga máx. superada +${summary.helpers.maxLoadPassedKg} kg).`,
       source: 'Fonte: Elaborado pelos autores (2026).',
       imageKeys: ['animHelpers'],
     },
     {
-      id: 'fig-10',
-      number: 10,
+      id: 'fig-12',
+      number: 12,
       caption: `Sequência animada da Prova 4.3 – Elevação em Rampa (inclinação máxima superada ${summary.elevation.maxAnglePassedDeg}°).`,
       source: 'Fonte: Elaborado pelos autores (2026).',
       imageKeys: ['animElevation'],
     },
     {
-      id: 'fig-11',
-      number: 11,
+      id: 'fig-13',
+      number: 13,
       caption: `Sequência animada da Prova 4.4 – Aceleração em reta de 2,50 m (tempo simulado ${summary.acceleration.bestTimeS.toFixed(2)} s; pico ${summary.acceleration.peakSpeedKmh.toFixed(1)} km/h).`,
       source: 'Fonte: Elaborado pelos autores (2026).',
       imageKeys: ['animAcceleration'],
     },
     {
-      id: 'fig-12',
-      number: 12,
+      id: 'fig-14',
+      number: 14,
       caption: `Sequência animada da Prova 4.5 – Cabo de Guerra em trilho de 3,00 m (${summary.tugOfWar.ourForceN.toFixed(1)} N vs ${summary.tugOfWar.opponentForceN.toFixed(1)} N; resultado ${summary.tugOfWar.outcome}).`,
       source: 'Fonte: Elaborado pelos autores (2026).',
       imageKeys: ['animTugOfWar'],
     },
-    {
-      id: 'fig-13',
-      number: 13,
-      caption: 'Planta técnica construtiva para corte a laser em MDF (encaixes finger-joint), posicionamento das correntes e engate traseiro a 108 mm.',
-      source: 'Fonte: Elaborado pelos autores (2026).',
-      imageKeys: ['mdfBlueprint'],
-    },
   ];
 
   const conclusionParagraphs = [
-    `O projeto da Locomotiva Elétrica T-12 atende integralmente às especificações dimensionais, elétricas e de segurança do Regulamento Cavalos de Ferro 2026, respeitando a bitola de ${input.drivetrainParams.trackGaugeMm.toFixed(1)} mm, o gabarito de 350 × 220 × 200 mm, a massa inferior a 8,000 kg (${massKg.toFixed(2)} kg), a bateria Li-Ion 12 V 2,0 Ah embarcada e o engate traseiro posicionado a ${input.compInputs.inspection.couplerHeightMm} mm.`,
-    `A arquitetura mecânica híbrida (chassi MDF finger-joint aliado à carenagem aerodinâmica em impressão 3D) e a transmissão por duas correntes #25 — Corrente 1 de ${chain.chain1LengthFlatMm.toFixed(1)} a ${chain.chain1LengthCradleMm.toFixed(1)} mm (${input.drivetrainParams.motorPinionTeeth}T→${input.drivetrainParams.axleSprocketTeeth}T) e Corrente 2 de ${chain.chain2LengthMm.toFixed(1)} mm (${ztRear}T→${ztFront}T) — asseguram ampla margem de torque motriz (${perf.wheelTorqueNm.toFixed(1)} N·m) e operação segura do driver BTS7960 (${perf.estimatedCurrentA.toFixed(1)} A contínuos de 43 A). Com a calibração de aderência roda-trilho simulada em μ = ${input.compInputs.wheelFrictionMu.toFixed(2)}, o protótipo atinge pontuação projetada de ${summary.totalScore.toFixed(1)} de ${summary.maxPossibleScore} pontos nas cinco provas e investimento parcial comprovado de ${formatBrl(costTotals.totalPaidBrl)} (Tabela 4).`,
+    `O projeto da Locomotiva Elétrica T-12 atende integralmente às especificações dimensionais, elétricas e de segurança do Regulamento Cavalos de Ferro 2026, respeitando a bitola de ${input.drivetrainParams.trackGaugeMm.toFixed(1)} mm, as dimensões reais medidas de 250 × 200 × 180 mm (Largura 200 mm, Comprimento 250 mm e Altura 180 mm, bem dentro do gabarito máximo de 360 × 220 × 330 mm), a massa inferior a 8,000 kg (${massKg.toFixed(2)} kg), a bateria Li-Ion 12 V 2,0 Ah embarcada e o engate traseiro posicionado a ${input.compInputs.inspection.couplerHeightMm} mm.`,
+    `A evolução construtiva da carcaça — partindo do modelo inicial maior em CAD 3D para a versão reduzida por questão de custo e impressa em 3D em PETG Preto de 250 × 200 × 180 mm ("Expresso do Sono", R$ 77,60) — aliada à transmissão por duas correntes #25 (Corrente 1 de ${chain.chain1LengthFlatMm.toFixed(1)} a ${chain.chain1LengthCradleMm.toFixed(1)} mm, ${input.drivetrainParams.motorPinionTeeth}T→${input.drivetrainParams.axleSprocketTeeth}T; Corrente 2 de ${chain.chain2LengthMm.toFixed(1)} mm, ${ztRear}T→${ztFront}T) e 4 rodas de pista Ø 60 mm assegura ampla margem de torque motriz (${perf.wheelTorqueNm.toFixed(1)} N·m) e operação segura do driver BTS7960 (${perf.estimatedCurrentA.toFixed(1)} A contínuos de 43 A). Com a calibração de aderência simulada em μ = ${input.compInputs.wheelFrictionMu.toFixed(2)}, o protótipo atinge pontuação projetada de ${summary.totalScore.toFixed(1)} de ${summary.maxPossibleScore} pontos e investimento parcial comprovado de ${formatBrl(costTotals.totalPaidBrl)} (Tabela 4).`,
   ];
 
   const references = [
@@ -1069,7 +1075,7 @@ export function createUfscDocxDocument(
       children: [
         new TextRun({ text: 'Quadro 1 – ', bold: true, font: FONT_DOCX, size: 20 }),
         new TextRun({
-          text: 'Justificativa de engenharia para seleção dos materiais (MDF, Impressão 3D, Aço 1045) e posicionamento traseiro do engate.',
+          text: 'Justificativa de engenharia para seleção dos materiais (Carcaça Inicial 3D → PETG Preto Compacto, Aço 1045) e posicionamento traseiro do engate.',
           font: FONT_DOCX,
           size: 20,
         }),
@@ -1103,7 +1109,7 @@ export function createUfscDocxDocument(
     }),
   ];
 
-  // Figuras numeradas (CAD, Carenagem 3D anexa, Realistas 3D, Cálculos Coloridos, Animações das Provas e Planta Laser)
+  // Figuras numeradas (Carcaça Inicial 3D, Redução PETG Preto, CAD, Realistas 3D, Cálculos Coloridos e Animações das Provas)
   for (const fig of content.figures) {
     children.push(...buildFigureParagraphs(fig, images));
   }
@@ -1198,38 +1204,41 @@ export async function exportLocomotiveGoogleDocx(
 ): Promise<{ fileName: string; byteLength: number; figureCount: number }> {
   const content = buildUfscReportContent(input, meta);
 
-  const [ufscLogo, carenagemAero, cadIso, cadChain] = await Promise.all([
+  const [ufscLogo, carenagemInicialCad, cadIso, cadChain] = await Promise.all([
     loadImagePngAsset('/assets/ufsc_joinville_logo.png', 280, 'png'),
-    loadImagePngAsset('/assets/aistudio/IMG-20261125-WA0032_3e2c74c3.jpg', 780, 'jpg'),
+    loadImagePngAsset('/assets/aistudio/Screenshot_20261125-171100_df2a1150.png', 780, 'jpg'),
     loadImagePngAsset('/assets/aistudio/Screenshot_20261123-131921_be2744b3.png', 760, 'jpg'),
     loadImagePngAsset('/assets/aistudio/Screenshot_20261123-132010_c894acef.png', 760, 'jpg'),
   ]);
-  const [cadBottom, cadBox, cadShellTop, mechCutaway, mechCloseup] = await Promise.all([
+  const [cadBottom, cadShellTop, mechCutaway, mechCloseup] = await Promise.all([
     loadImagePngAsset('/assets/aistudio/Screenshot_20261123-131937_f8cb4674.png', 760, 'jpg'),
-    loadImagePngAsset('/assets/aistudio/Screenshot_20261123-131814_2c8688c7.png', 760, 'jpg'),
     loadImagePngAsset('/assets/aistudio/Screenshot_20261124-174743_ebaa58b6.png', 760, 'jpg'),
     loadImagePngAsset(input.mechanismImages?.cutawaySrc, 780, 'jpg'),
     loadImagePngAsset(input.mechanismImages?.closeupSrc, 780, 'jpg'),
   ]);
-  // Decodifica as duas fotos de câmera em sequência para evitar pico de memória de ~96 MB
+  // Decodifica as fotos de câmera e fatiamento em sequência para evitar pico de memória
+  const shellSlicerPetg = await loadImagePngAsset('/assets/aistudio/IMG-20261125-WA0041_2__b642669b.jpg', 760, 'jpg');
+  const shellPrintedPetg = await loadImagePngAsset('/assets/aistudio/IMG-20261201-WA0007_2__44ce4740.jpg', 760, 'jpg');
   const motorLabel = await loadImagePngAsset('/assets/aistudio/IMG_20261125_122357217_afc1e6d3.jpg', 720, 'jpg');
   const motorKit = await loadImagePngAsset('/assets/aistudio/IMG_20261125_122524076_4196c67b.jpg', 720, 'jpg');
-  const [calcs, anims, mdfBlueprint] = await Promise.all([
+  const prototypeReal = await loadImagePngAsset('/assets/aistudio/IMG_20261206_015956184_657a4bb8.jpg', 720, 'jpg');
+  const [calcs, anims] = await Promise.all([
     renderColoredCalculationsPngs(input.drivetrainParams, input.compInputs),
     renderTrialAnimationSequencesPngs(input.compInputs),
-    svgMarkupToPngAsset(generateMdfLaserSvg(input.blueprintConfig), 1000, 800),
   ]);
 
   const doc = createUfscDocxDocument(content, {
     ufscLogo,
-    carenagemAero,
+    carenagemInicialCad,
+    shellSlicerPetg,
+    shellPrintedPetg,
     cadIso,
     cadChain,
     cadBottom,
-    cadBox,
     cadShellTop,
     motorLabel,
     motorKit,
+    prototypeReal,
     mechCutaway,
     mechCloseup,
     calcBoard1: calcs.board1TransmissionAndTorque,
@@ -1239,7 +1248,6 @@ export async function exportLocomotiveGoogleDocx(
     animElevation: anims.elevation,
     animAcceleration: anims.acceleration,
     animTugOfWar: anims.tugOfWar,
-    mdfBlueprint,
   });
 
   const blob = await Packer.toBlob(doc);

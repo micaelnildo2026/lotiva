@@ -139,7 +139,15 @@ export async function loadImagePngAsset(
       const resp = await fetch(src);
       if (resp.ok) {
         const blob = await resp.blob();
-        const bmp = await createImageBitmap(blob);
+        let bmp: ImageBitmap;
+        try {
+          bmp = await createImageBitmap(blob, {
+            resizeWidth: Math.min(maxW * 2, 1600),
+            resizeQuality: 'high',
+          });
+        } catch {
+          bmp = await createImageBitmap(blob);
+        }
         const origW = bmp.width;
         const origH = bmp.height;
         const scale = origW > maxW ? maxW / origW : 1;
@@ -506,7 +514,7 @@ export async function renderColoredCalculationsPngs(
     670,
     78,
     622,
-    '02. Velocidade Linear no Trilho (Roda Ø 69,91 mm)',
+    `02. Velocidade Linear no Trilho (Roda Ø ${params.wheelDiameterMm.toFixed(1).replace('.0', '')} mm)`,
     `${perf.linearSpeedMs.toFixed(2)} m/s · ${perf.linearSpeedKmh.toFixed(2)} km/h`,
     'cyan',
   );

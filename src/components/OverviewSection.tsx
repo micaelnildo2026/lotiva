@@ -147,7 +147,7 @@ export function OverviewSection({
                 <span aria-hidden="true">·</span>
                 <span>Bitola 150 mm · Engate Traseiro 108 mm</span>
                 <span aria-hidden="true">·</span>
-                <span>Chassi 350 × 220 × 200 mm</span>
+                <span>Modelo real: 250 × 200 × 180 mm (C×L×A)</span>
               </div>
               <h1 className="text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 text-balance">
                 1. Sumário Executivo do Projeto: Locomotiva T-12 (12V / ESP32 / BTS7960)
@@ -217,7 +217,7 @@ export function OverviewSection({
               />
             </div>
             <p className="text-xs text-slate-500 mt-3">
-              Fig. 01 — Conjunto CAD completo: chassi 350 × 220 × 200 mm, motor central e rodados com coroas.
+              Fig. 01 — Conjunto CAD & modelo real: dimensões finais 250 × 200 × 180 mm (C×L×A), motor central e rodados com coroas.
             </p>
           </div>
         </div>
@@ -516,13 +516,13 @@ export function OverviewSection({
             </h3>
             <ol className="list-decimal list-inside space-y-2.5 text-sm text-slate-700 leading-relaxed">
               <li>
-                <strong className="text-slate-900">Estrutura (D-locomotiva.pdf):</strong> Imprimir ou usinar a carenagem
-                monobloco (350 × 220 × 200 mm, vão interno 136 mm) e cortar a caixa auxiliar finger-joint para a
-                eletrônica embarcada.
+                <strong className="text-slate-900">Estrutura (Modelo Real em PETG Preto):</strong> Imprimir a carenagem
+                monobloco compacta (250 × 200 × 180 mm — Comprimento 250 mm, Largura 200 mm, Altura 180 mm, reduzida do CAD inicial em{' '}
+                D-locomotiva.pdf) com aberturas de ventilação e alojamento dos mancais e eletrônica embarcada.
               </li>
               <li>
                 <strong className="text-slate-900">Rodados e Eixos (D-roda-eixo.pdf):</strong> Montar as coroas
-                dentadas nos assentos de Ø 17,6 mm e prensar as 4 rodas (Ø 73,4 mm flange / Ø 69,91 mm pista R10)
+                dentadas nos assentos de Ø 17,6 mm e prensar as 4 rodas de pista Ø 60,0 mm (flange Ø 63,5 mm, sulco R10)
                 ajustadas rigorosamente para bitola oficial de <strong className="text-slate-900">150 mm</strong>{' '}
                 entre centros das rodas, apoiando as pontas Ø 13 mm nos mancais com rolamentos.
               </li>
@@ -729,8 +729,8 @@ export function OverviewSection({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>Diâmetro de pista (CAD)</span>
-                <span className="font-mono tabular-nums font-medium text-slate-900">
+                <span>Diâmetro das 4 rodas (pista)</span>
+                <span data-testid="metric-wheel-dia-mm" className="font-mono tabular-nums font-medium text-slate-900">
                   {params.wheelDiameterMm.toFixed(2)} mm
                 </span>
               </div>
@@ -901,18 +901,74 @@ export function OverviewSection({
         </div>
       </section>
 
-      {/* Evidências Fotográficas da Unidade Motriz Real */}
+      {/* Evidências Fotográficas: Evolução da Carcaça 3D (Inicial -> Reduzida PETG Preto), Protótipo Real e Unidade Motriz */}
       <section className="bg-white border border-slate-200 rounded-lg p-6 lg:p-8 space-y-5">
         <div>
           <h2 className="text-xl font-bold text-slate-900">
-            Registro Fotográfico do Conjunto Motor e Bateria Real
+            Evolução da Carcaça 3D, Protótipo Real ("Expresso do Sono"), Motor e Bateria
           </h2>
           <p className="text-sm text-slate-600 mt-1">
-            Parafusadeira/furadeira multifuncional ALOBRAX de íon-lítio utilizada como base de tração e alimentação 12V.
+            A carcaça inicial foi projetada como modelo maior em 3D e, por questão de custo, foi reduzida para impressão 3D em PETG Preto (R$ 77,60), montada com 4 rodas de Ø 60 mm e unidade motriz ALOBRAX 12V.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <figure className="bg-slate-50 border border-slate-200 rounded-md p-4 space-y-3">
+            <div className="aspect-4/3 overflow-hidden rounded-sm bg-white border border-slate-200">
+              <ResilientImage
+                src="/assets/aistudio/Screenshot_20261125-171100_df2a1150.png"
+                alt="Carcaça inicial em CAD 3D modelo maior com janelas laterais e nariz aerodinâmico"
+                className="w-full h-full object-contain p-2"
+              />
+            </div>
+            <figcaption className="text-xs text-slate-600 leading-relaxed">
+              <strong className="text-slate-900 font-semibold">Fig. 02 — Carcaça Inicial (Modelo Maior 3D):</strong>{' '}
+              Fuselagem CAD original de maior porte com janelas laterais duplas antes da redução dimensional.
+            </figcaption>
+          </figure>
+
+          <figure className="bg-slate-50 border border-slate-200 rounded-md p-4 space-y-3">
+            <div className="aspect-4/3 overflow-hidden rounded-sm bg-slate-900">
+              <ResilientImage
+                src="/assets/aistudio/IMG-20261125-WA0041_2__b642669b.jpg"
+                alt="Fatiamento do modelo reduzido da carcaça com suportes em árvore verdes para impressão 3D"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <figcaption className="text-xs text-slate-600 leading-relaxed">
+              <strong className="text-slate-900 font-semibold">Fig. 03 — Redução por Questão de Custo:</strong>{' '}
+              Modelo diminuído e fatiado com suportes em árvore na vertical para economizar filamento PETG Preto.
+            </figcaption>
+          </figure>
+
+          <figure className="bg-slate-50 border border-slate-200 rounded-md p-4 space-y-3">
+            <div className="aspect-4/3 overflow-hidden rounded-sm bg-slate-900">
+              <ResilientImage
+                src="/assets/aistudio/IMG-20261201-WA0007_2__44ce4740.jpg"
+                alt="Carcaça reduzida impressa em 3D PETG Preto na Creality Hi com placa Expresso do Sono"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <figcaption className="text-xs text-slate-600 leading-relaxed">
+              <strong className="text-slate-900 font-semibold">Fig. 04 — Impressão 3D em PETG Preto:</strong>{' '}
+              Carcaça reduzida finalizada na mesa Creality Hi ("EXPRESSO DO SONO", 250 × 200 × 180 mm, custo R$ 77,60).
+            </figcaption>
+          </figure>
+
+          <figure className="bg-slate-50 border border-slate-200 rounded-md p-4 space-y-3">
+            <div className="aspect-4/3 overflow-hidden rounded-sm bg-slate-900">
+              <ResilientImage
+                src="/assets/aistudio/IMG_20261206_015956184_657a4bb8.jpg"
+                alt="Protótipo real montado com carcaça preta 3D Expresso do Sono, motor, coroas e 4 rodas de 60 mm"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <figcaption className="text-xs text-slate-600 leading-relaxed">
+              <strong className="text-slate-900 font-semibold">Fig. 05 — Protótipo Real Montado:</strong>{' '}
+              Carcaça compacta em PETG Preto ("Expresso do Sono", Comprimento 250 × Largura 200 × Altura 180 mm), motor interno com engrenagens e 4 rodas de Ø 60 mm.
+            </figcaption>
+          </figure>
+
           <figure className="bg-slate-50 border border-slate-200 rounded-md p-4 space-y-3">
             <div className="aspect-4/3 overflow-hidden rounded-sm bg-slate-900">
               <ResilientImage
@@ -922,7 +978,7 @@ export function OverviewSection({
               />
             </div>
             <figcaption className="text-xs text-slate-600 leading-relaxed">
-              <strong className="text-slate-900 font-semibold">Fig. 02 — Etiqueta técnica ALOBRAX:</strong>{' '}
+              <strong className="text-slate-900 font-semibold">Fig. 06 — Etiqueta técnica ALOBRAX:</strong>{' '}
               Torque 60–100 N·m · Velocidade 1–1500 r/min · Impacto 0–3000 RPM.
             </figcaption>
           </figure>
@@ -936,7 +992,7 @@ export function OverviewSection({
               />
             </div>
             <figcaption className="text-xs text-slate-600 leading-relaxed">
-              <strong className="text-slate-900 font-semibold">Fig. 03 — Conjunto de alimentação 12VF 2,0 Ah:</strong>{' '}
+              <strong className="text-slate-900 font-semibold">Fig. 07 — Conjunto de alimentação 12VF 2,0 Ah:</strong>{' '}
               Mandril 10 mm, anel de 25 estágios + furação direta e pacote de bateria removível 12V.
             </figcaption>
           </figure>

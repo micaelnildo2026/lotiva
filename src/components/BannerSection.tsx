@@ -173,7 +173,7 @@ export function BannerSection({ inputs, meta, onChangeMeta }: BannerSectionProps
             <div className="grid grid-cols-12 gap-4">
               <div className="col-span-7 bg-white border border-slate-300 rounded-sm overflow-hidden flex flex-col">
                 <div className="bg-slate-900 text-white text-[11px] font-bold px-3 py-1.5">
-                  01. CONJUNTO ESTRUTURAL CAD (350 × 220 × 200 mm)
+                  01. MODELO REAL & CAD (250 × 200 × 180 mm · C×L×A)
                 </div>
                 <div className="flex-1 p-2 flex items-center justify-center bg-white">
                   <ResilientImage
@@ -216,7 +216,7 @@ export function BannerSection({ inputs, meta, onChangeMeta }: BannerSectionProps
                     INSPEÇÃO: BITOLA {inputs.inspection.trackGaugeMm} mm · ENGATE {inputs.inspection.couplerHeightMm} mm
                   </p>
                   <p className="text-slate-700">
-                    Rodas R10 (Ø 69,91 mm / flange Ø 73,4 mm) · Massa {inputs.inspection.massGrams} g (limite 8000 g)
+                    4 Rodas Ø 60,0 mm (flange Ø 63,5 mm) · Massa {inputs.inspection.massGrams} g (limite 8000 g)
                   </p>
                 </div>
               </div>

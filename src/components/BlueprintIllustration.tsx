@@ -29,7 +29,7 @@ const BLUEPRINT_ZONES: BlueprintZone[] = [
     title: 'Carcaça Aerodinâmica (Impressão 3D)',
     subtitle: 'Fuselagem estilo avião / trem-bala Shinkansen',
     material: 'PETG ou ABS (4 perímetros · 25% Gyroid)',
-    tolerance: '354 × 216 × 184,1 mm · Folga interna ≥ 8 mm',
+    tolerance: 'Modelo real: 250 × 200 × 180 mm (C×L×A) · Folga interna ≥ 8 mm',
     ruleRef: 'Item 3.d–3.f & Critério 4.1 (Estética/Criatividade)',
     image: '/assets/aistudio/Screenshot_20261124-174743_ebaa58b6.png',
     imageAlt: 'Carcaça superior CAD preparada para impressão 3D',
@@ -73,13 +73,13 @@ const BLUEPRINT_ZONES: BlueprintZone[] = [
     code: '04',
     title: 'Rodados R10, Eixos Aço 1045 & Bitola 150 mm',
     subtitle: 'Subsistema de rolamento e aderência no trilho',
-    material: 'Eixos aço 1045 Ø 17,6/13 mm + Rodas Ø 69,91 mm',
+    material: 'Eixos aço 1045 Ø 17,6/13 mm + 4 Rodas Ø 60 mm',
     tolerance: 'Bitola 150,0 mm ± 0,5 mm · Mancais com 6001ZZ',
     ruleRef: 'Item 3.a (Bitola obrigatória 150 mm)',
     image: '/assets/aistudio/Screenshot_20261123-131937_f8cb4674.png',
     imageAlt: 'Vista inferior CAD dos rodados e bitola 150 mm',
     detailText:
-      'Furos usinados a laser nas longarinas MDF fixam o espaçamento entre eixos em 210 mm e alinham as 4 rodas perfil R10 (flange Ø 73,4 mm) rigorosamente em 150 mm centro-a-centro sobre o trilho oficial.',
+      'Furos usinados a laser nas longarinas MDF fixam o espaçamento entre eixos em 210 mm e alinham as 4 rodas de pista Ø 60 mm (flange Ø 63,5 mm) rigorosamente em 150 mm centro-a-centro sobre o trilho oficial.',
     accentHex: '#047857',
     badgeBg: 'bg-emerald-700',
   },
@@ -194,7 +194,7 @@ export function BlueprintIllustration({ config }: BlueprintIllustrationProps) {
           {/* Centro: Montagem Isométrica Principal com Linhas de Chamada */}
           <div className="lg:col-span-6 bg-slate-900/90 border border-slate-700 rounded-md p-4 flex flex-col justify-between relative">
             <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pb-2 border-b border-slate-800">
-              <span>CONJUNTO HÍBRIDO T-12 · ENVELOPE 354 × 216 × 184,1 MM</span>
+              <span>CONJUNTO HÍBRIDO T-12 · MODELO REAL 250 × 200 × 180 MM (C×L×A)</span>
               <span className="text-emerald-400 font-semibold">ESC. 1:1 CAD</span>
             </div>
 
